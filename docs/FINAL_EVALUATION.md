@@ -1,5 +1,7 @@
 # Final retrieval and human evaluation
 
+> **Historical record.** This report describes Phase 6D as it stood on 2026-11-13. The human-review evaluation it refers to was removed on 2026-12-03 and was never carried out. Statements below that a metric is "NOT EVALUABLE" reflect that phase's policy of waiting for human labels. Current metrics, scored automatically against AI-produced labels, are in [evaluation/EVALUATION_REPORT.md](../evaluation/EVALUATION_REPORT.md).
+
 ## Scope and interruption recovery
 
 PR #8 was merged into main at `3e24562`. Phase 6D continues on
@@ -212,64 +214,13 @@ three false negatives against AI-authored source annotations. These are diagnost
 excerpt scores. Independent human extraction precision/recall/F1 remain
 NOT EVALUABLE.
 
-## Independent annotation package
+## Independent annotation package (removed)
 
-The package contains **284 AI-prepared provisional items** and **568 blank review
-assignments**. Two independently assigned reviewers per item is the implemented
-project protocol. It is a team-workflow choice. Source proposals and actual human
-decision fields are distinct.
-
-| Area | Items | Assigned decisions |
-| --- | ---: | ---: |
-| Eligibility | 60 | 120 |
-| Extraction fields | 120 | 240 |
-| Recommendation relevance | 80 | 160 |
-| Citation support | 24 | 48 |
-
-The ten allowed extraction slots across twelve excerpts include provisional
-absence values. A completed human null annotation denotes confirmed absence within
-that excerpt. An unresolved decision supplies no gold value. This distinction
-allows false-positive scoring after the required independent reviews.
-
-| Reviewer | Sheet | Assignments |
-| --- | --- | ---: |
-| Talaspay Bulan | [talaspay_bulan.csv](../evaluation/human_review/talaspay_bulan.csv) | 189 |
-| Sayat Nuradil | [sayat_nuradil.csv](../evaluation/human_review/sayat_nuradil.csv) | 190 |
-| Tursbekov Darkhan | [tursbekov_darkhan.csv](../evaluation/human_review/tursbekov_darkhan.csv) | 189 |
-
-The [manifest](../evaluation/human_review/manifest.json) supplies complete synthetic
-profiles, programme identities, proposed labels and assignments. The
-[evidence registry](../evaluation/human_review/evidence.json) stores official
-excerpts, URLs, source dates, provenance and evidence gaps. Three supplementary
-official-page excerpts were checked during AI preparation on 2026-11-13. Those
-preparation dates supply no human attestation. The inaccessible Hungary historical
-call retains a clearly marked frozen paraphrase requiring human verification.
-
-The validator checks provenance, assignments, typed values, dates and evidence
-references. It detects disagreements and excludes pending, partial and unresolved
-items from consensus. Citation reviews must identify the cited page. A different
-page on the same host supplies no support for the original citation. Final scoring
-revalidates the actual CSV files. Edited derived snapshots cannot supply labels.
-The script cannot authenticate reviewer identity, independence or actual source
-support. Those require the team's documented review. [Review instructions](../evaluation/human_review/README.md)
-
-## Academic metrics and proposal targets
-
-Validation of the actual sheets records **0 completed reviews**, **0 human-reviewed
-items** and **284 pending items**. All 568 reviewer-decision fields remain blank.
-AI-authored legacy `verified_gold` labels supply no human gold-standard credit.
-
-| Academic measure | Current result | Missing independent evidence |
-| --- | --- | --- |
-| Eligibility Accuracy | **NOT EVALUABLE** | Human consensus on eligibility cases and representative class coverage |
-| Extraction Precision, Recall and F1 | **NOT EVALUABLE** | Reviewed field values and confirmed absences across the excerpt slots |
-| Recommendation Precision@3 | **NOT EVALUABLE** | Human relevance judgments with at least three independently verified eligible/relevant positives per scored profile |
-| Factual citation support | **NOT EVALUABLE** | Human judgments on exact claim/value/cited-page relationships |
-
-The proposal targets of at least 90% accuracy, 85% extraction F1, 80% Precision@3
-and 100% factual citation coverage remain unestablished. Provisional excerpt scores
-and reference presence describe their explicitly measured scopes. They supply no
-claim that these academic targets have been achieved.
+Phase 6D prepared a package of 284 AI-prepared provisional items and 568 blank
+assignments for three team reviewers. No review was completed: all 568 decision
+fields stayed blank. The package, its validator (`backend.evaluation.reviews`) and
+their tests were removed on 2026-12-03 and replaced by automatic scoring against
+AI-produced labels. See [evaluation/EVALUATION_REPORT.md](../evaluation/EVALUATION_REPORT.md).
 
 ## Executed verification
 
@@ -283,7 +234,7 @@ claim that these academic targets have been achieved.
 | TypeScript and Vite production build | Passed |
 | Python dependency consistency | No broken requirements |
 | npm dependency tree and security audit | Passed, zero reported vulnerabilities |
-| Human-review validation | 284 pending items, zero completed reviews |
+| Human-review validation (since removed) | 284 pending items, zero completed reviews |
 
 The regression suites use mocked model/network responses. Browser catalogue,
 eligibility and ambiguity-option records come from the real local test API and
@@ -297,14 +248,13 @@ Run from the repository root using the existing environment and installed local
 model. Store a new benchmark checkpoint at a fresh path.
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.reviews validate --package evaluation/human_review
 .\.venv\Scripts\python.exe -m backend.evaluation.run --real-model --output "$env:TEMP\scholarship-final-run.json"
-.\.venv\Scripts\python.exe -m backend.evaluation.final --before evaluation/results/reliability_after_2026-11-13.json --after "$env:TEMP\scholarship-final-run.json" --review-package evaluation/human_review --output "$env:TEMP\scholarship-final-summary.json"
+.\.venv\Scripts\python.exe -m backend.evaluation.final --before evaluation/results/reliability_after_2026-11-13.json --after "$env:TEMP\scholarship-final-run.json" --output "$env:TEMP\scholarship-final-summary.json"
 ```
 
 The benchmark runner supports `--resume` only for matching code, data, model and
-date signatures. The final comparator checks frozen populations and input hashes,
-then validates the reviewer sheets. The recorded benchmark is stored as compact
+date signatures. The comparator checks frozen populations and input hashes. The
+review-package options used in Phase 6D no longer exist. The recorded benchmark is stored as compact
 JSON to retain per-request traces while limiting artifact size.
 
 ## Threats to validity and remaining work

@@ -2,6 +2,8 @@
 
 python -m backend.evaluation.run --real-model --output evaluation/results/local.json
 Use --resume to continue a checkpoint with identical data and implementation.
+The completed run is scored by ``backend.evaluation.score`` against the Phase 6B
+AI-authored labels and the AI-judge labels in ``evaluation/ai_judge``.
 """
 
 import argparse
@@ -37,12 +39,6 @@ from backend.app.ollama_client import (
 )
 from backend.app.schemas import ScholarshipRead
 from backend.evaluation.extract import run_extraction_example
-from backend.evaluation.metrics import (
-    citation_metrics,
-    classification_metrics,
-    extraction_metrics,
-    precision_at_3,
-)
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "evaluation" / "data"
@@ -307,28 +303,6 @@ def case_predictions(cases: list[dict], runs: list[dict]) -> dict:
     return predictions
 
 
-def provisional_agreement(cases: list[dict], predictions: dict) -> dict:
-    provisional = [
-        case
-        for case in cases
-        if case["label_status"] == "provisional" and case["expected_status"] is not None
-    ]
-    correct = sum(
-        predictions.get(case["id"]) == case["expected_status"] for case in provisional
-    )
-    return {
-        "cases": len(provisional),
-        "predicted_cases": sum(case["id"] in predictions for case in provisional),
-        "agreement_count": correct,
-        "agreement": correct / len(provisional) if provisional else None,
-        "scope": "Agreement with draft expectations pending review",
-        "expected_class_counts": {
-            status: sum(case["expected_status"] == status for case in provisional)
-            for status in ("eligible", "ineligible", "needs_verification")
-        },
-    }
-
-
 def output_facts(runs: list[dict], field="recommendations") -> list[dict]:
     facts = []
     for run in runs:
@@ -352,76 +326,18 @@ def output_facts(runs: list[dict], field="recommendations") -> list[dict]:
 
 
 def summarize(result: dict, cases: list, relevance: list, examples: list):
-    baseline = result["baseline"]
-    agent = result["agent"]
-    audited = result["agent_cases"]
-    predictions = {}
-    for run in audited:
-        case = next(case for case in cases if case["id"] == run["case_id"])
-        for item in run["assessments"]:
-            if item["scholarship_name"] == case["scholarship_name"]:
-                predictions[case["id"]] = item["status"]
-    extracted = {item["example_id"]: item["fields"] for item in result["extraction"]}
-    extraction = extraction_metrics(examples, extracted)
-    # The measured probe uses draft source-checked annotations and short excerpts.
-    extraction.update(
-        target_status="NOT_EVALUABLE",
-        target_achieved=None,
-        scope="Evaluation-only Qwen excerpt probe with team review pending",
+    """Score the run with every metric; agent metrics need a real-model run."""
+    from backend.evaluation.ai_judge import label_hashes, load_judge
+    from backend.evaluation.score import score_run
+
+    result["metrics"] = score_run(
+        result,
+        cases=cases,
+        examples=examples,
+        judgments=relevance,
+        judge=load_judge(),
     )
-    result["metrics"] = {
-        "baseline_classification": classification_metrics(
-            cases, case_predictions(cases, baseline)
-        ),
-        "agent_tool_classification": classification_metrics(cases, predictions),
-        "baseline_provisional_agreement": provisional_agreement(
-            cases, case_predictions(cases, baseline)
-        ),
-        "agent_provisional_agreement": provisional_agreement(cases, predictions),
-        "agent_case_assessment_coverage": {
-            "cases": len(cases),
-            "assessed_cases": len(predictions),
-            "coverage": len(predictions) / len(cases) if cases else None,
-        },
-        "baseline_operational": operational_metrics(baseline),
-        "agent_operational": operational_metrics(agent),
-        "agent_case_operational": operational_metrics(audited),
-        "fallback_operational": operational_metrics(agent, fallback=True),
-        "assisted_operational": operational_metrics(
-            [
-                run
-                | {
-                    "recommendations": run["recommendations"]
-                    or run["fallback_recommendations"]
-                }
-                for run in agent
-            ]
-        ),
-        "baseline_precision_at_3": precision_at_3(baseline, relevance),
-        "agent_precision_at_3": precision_at_3(agent, relevance),
-        "extraction_probe": extraction,
-        "baseline_citations": citation_metrics(output_facts(baseline), examples),
-        "agent_citations": citation_metrics(output_facts(agent), examples),
-        "fallback_citations": citation_metrics(
-            output_facts(agent, "fallback_recommendations"), examples
-        ),
-    }
-    if not result["signature"]["real_model"]:
-        for key in list(result["metrics"]):
-            if key.startswith(("agent_", "fallback_", "assisted_", "extraction_")):
-                result["metrics"][key] = {
-                    "status": "NOT_EVALUABLE",
-                    "reason": "Real model experiments were not executed",
-                }
-    for key in ("baseline_citations", "agent_citations", "fallback_citations"):
-        result["metrics"][key].update(
-            target_status="NOT_EVALUABLE",
-            target_achieved=None,
-            scope=(
-                "Emitted programme names and published funding labels only. "
-                "Independent human review and complete claim auditing are pending."
-            ),
-        )
+    result["metrics"]["label_hashes"] = label_hashes()
 
 
 def evaluate(output: Path, *, real_model: bool, resume: bool) -> dict:

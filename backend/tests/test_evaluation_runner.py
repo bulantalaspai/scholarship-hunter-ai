@@ -25,12 +25,15 @@ def test_offline_run_executes_baseline_and_marks_unrun_model_metrics(
     result = run.evaluate(output, real_model=False, resume=False)
     assert len(result["baseline"]) == 20
     assert result["agent"] == result["agent_cases"] == result["extraction"] == []
-    assert result["metrics"]["baseline_classification"]["gold_cases"] == 30
-    assert (
-        result["metrics"]["baseline_classification"]["target_status"] == "NOT_EVALUABLE"
-    )
-    assert result["metrics"]["agent_operational"]["status"] == "NOT_EVALUABLE"
-    assert result["metrics"]["extraction_probe"]["status"] == "NOT_EVALUABLE"
+    assert result["metrics"]["status"] == "NOT_RUN"
+    assert result["metrics"]["real_model"] is False
+    assert result["metrics"]["baseline_operational"]["requests"] == 20
+    assert "not humans" in result["metrics"]["label_provenance"]
+    assert set(result["metrics"]["label_hashes"]) == {
+        "evaluation/ai_judge/eligibility.csv",
+        "evaluation/ai_judge/relevance.csv",
+        "evaluation/ai_judge/citations.csv",
+    }
     assert json.loads(output.read_text(encoding="utf-8")) == result
     resumed = run.evaluate(output, real_model=False, resume=True)
     assert resumed["baseline"] == result["baseline"]

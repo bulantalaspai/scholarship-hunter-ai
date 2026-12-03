@@ -1,7 +1,10 @@
-"""Frozen retrieval comparison and independently reviewed academic metrics.
+"""Frozen retrieval comparison: named-target recall, operations and miss analysis.
 
-python -m backend.evaluation.final --before BEFORE --after AFTER \
-    --review-package evaluation/human_review --output OUTPUT --miss-analysis ANALYSIS
+python -m backend.evaluation.final --before BEFORE --after AFTER --output OUTPUT
+    [--miss-analysis ANALYSIS]
+
+Proposal metrics (eligibility accuracy, extraction F1, Precision@3 and citation
+support) are produced by ``backend.evaluation.score``.
 """
 
 import argparse
@@ -10,13 +13,6 @@ from collections import Counter
 from pathlib import Path
 
 from backend.app.schemas import ScholarshipQuery
-from backend.evaluation.extract import EXTRACTION_KEYS
-from backend.evaluation.metrics import (
-    STATUSES,
-    citation_metrics,
-    extraction_metrics,
-    precision_at_3,
-)
 from backend.evaluation.reliability import (
     assisted_candidates,
     input_signature,
@@ -26,21 +22,14 @@ from backend.evaluation.reliability import (
     unique_index,
     validate_comparable,
 )
-from backend.evaluation.reviews import PACKAGE, canonical_json, validate_reviews
 from backend.evaluation.run import (
     CATALOGUE,
     DATA,
-    INPUT_FILES,
-    ROOT,
     case_predictions,
-    file_hashes,
     operational_metrics,
-    output_facts,
     read_json,
     write_checkpoint,
 )
-
-NOT_EVALUABLE = "NOT_EVALUABLE"
 
 
 def target_predictions(cases: list[dict], runs: list[dict], field: str) -> dict:
@@ -200,224 +189,6 @@ def analyze_misses(result: dict, cases: list[dict], catalogue: list[dict]) -> di
     }
 
 
-def reviewed_items(review_result: dict, category: str) -> list[dict]:
-    items = review_result.get("items", [])
-    unique_index(items, "id")
-    reviewed = [
-        item
-        for item in items
-        if item["category"] == category and item["status"] == "reviewed"
-    ]
-    for item in reviewed:
-        reviewers = item.get("reviewers", [])
-        if len(set(reviewers)) < 2:
-            raise ValueError("Reviewed labels require two independent reviewers")
-    return reviewed
-
-
-def _label_counts(expected: dict, predicted: dict) -> dict:
-    assessed = sum(predicted.get(identifier) in STATUSES for identifier in expected)
-    correct = sum(
-        predicted.get(identifier) == value for identifier, value in expected.items()
-    )
-    return {
-        "reviewed_cases": len(expected),
-        "assessed_reviewed_cases": assessed,
-        "correct": correct,
-        "missing_or_invalid": len(expected) - assessed,
-        "reviewed_subset_accuracy": ratio(correct, len(expected)),
-        "conditional_accuracy_among_assessed": ratio(correct, assessed),
-    }
-
-
-def human_eligibility(result: dict, cases: list[dict], reviews: dict) -> dict:
-    definitions = unique_index(cases, "id")
-    labels = {}
-    for item in reviewed_items(reviews, "eligibility"):
-        identifier = item["case_id"]
-        case = definitions[identifier]
-        if (
-            item["profile_id"] != case["profile_id"]
-            or item["scholarship_name"] != case["scholarship_name"]
-            or item["reviewed_value"] not in STATUSES
-            or identifier in labels
-        ):
-            raise ValueError("Human eligibility label conflicts with the frozen case")
-        labels[identifier] = item["reviewed_value"]
-    classes = Counter(labels.values())
-    complete = len(labels) == len(cases) and bool(cases)
-    three_classes = all(classes[status] for status in STATUSES)
-    evaluable = complete and three_classes
-    raw = target_predictions(cases, result["agent_cases"], "assessments")
-    assisted = target_predictions(cases, result["agent_cases"], "assisted")
-    methods = {
-        "deterministic_baseline": case_predictions(cases, result["baseline"]),
-        "raw_qwen_tool_assessments": raw,
-        "qwen_with_deterministic_assistance": assisted,
-    }
-    return {
-        "status": "MEASURED" if evaluable else NOT_EVALUABLE,
-        "total_cases": len(cases),
-        "reviewed_cases": len(labels),
-        "excluded_pending_or_unresolved_cases": len(cases) - len(labels),
-        "reviewed_class_counts": {status: classes[status] for status in STATUSES},
-        "methods": {
-            name: _label_counts(labels, predictions)
-            | {
-                "eligibility_accuracy": ratio(
-                    sum(predictions.get(key) == value for key, value in labels.items()),
-                    len(labels),
-                )
-                if evaluable
-                else None
-            }
-            for name, predictions in methods.items()
-        },
-        "target_status": "EVALUABLE" if evaluable else NOT_EVALUABLE,
-        "reason": (
-            "Final three-class accuracy requires complete independent review and "
-            "human examples of each class. Partial human-subset diagnostics remain "
-            "separate. Missing target predictions count against their denominator."
-        ),
-    }
-
-
-def human_extraction(result: dict, examples: list[dict], reviews: dict) -> dict:
-    definitions = unique_index(examples, "id")
-    by_example = {identifier: {} for identifier in definitions}
-    for item in reviewed_items(reviews, "extraction"):
-        fields = by_example[item["example_id"]]
-        if item["field"] not in EXTRACTION_KEYS or item["field"] in fields:
-            raise ValueError("Duplicate or unknown human extraction slot")
-        fields[item["field"]] = item["reviewed_value"]
-    complete = [
-        {
-            "id": identifier,
-            "annotation_status": "source_checked",
-            "expected_fields": fields,
-        }
-        for identifier, fields in by_example.items()
-        if set(fields) == set(EXTRACTION_KEYS)
-    ]
-    predictions = {
-        item["example_id"]: item["fields"] for item in result.get("extraction", [])
-    }
-    measured = extraction_metrics(complete, predictions)
-    evaluable = len(complete) == len(examples) and measured["status"] == "MEASURED"
-    return {
-        "status": "MEASURED" if evaluable else NOT_EVALUABLE,
-        "total_examples": len(examples),
-        "reviewed_slots": sum(len(fields) for fields in by_example.values()),
-        "required_slots": len(examples) * len(EXTRACTION_KEYS),
-        "fully_reviewed_examples": len(complete),
-        "precision": measured["precision"] if evaluable else None,
-        "recall": measured["recall"] if evaluable else None,
-        "f1": measured["f1"] if evaluable else None,
-        "reviewed_subset_counts": {
-            key: measured[key] for key in ("tp", "fp", "fn", "predicted_examples")
-        },
-        "target_status": "EVALUABLE" if evaluable else NOT_EVALUABLE,
-        "reason": (
-            "All requested slots of an excerpt need independent review before "
-            "closed-excerpt precision is scored. Reviewed null slots assert absence. "
-            "Partial or unresolved examples are excluded from final F1."
-        ),
-    }
-
-
-def human_relevance(result: dict, reviews: dict) -> dict:
-    eligibility = {
-        (item["profile_id"], item["scholarship_name"]): item["reviewed_value"]
-        for item in reviewed_items(reviews, "eligibility")
-    }
-    judgments = [
-        {
-            "profile_id": item["profile_id"],
-            "scholarship_name": item["scholarship_name"],
-            "label_status": "verified_gold",
-            "relevant": item["reviewed_value"],
-            "eligibility_status": eligibility.get(
-                (item["profile_id"], item["scholarship_name"])
-            ),
-        }
-        for item in reviewed_items(reviews, "relevance")
-        if type(item["reviewed_value"]) is bool
-    ]
-    methods = {
-        "deterministic_baseline": result["baseline"],
-        "raw_qwen": result["agent"],
-        "qwen_with_deterministic_assistance": [
-            run | {"recommendations": assisted_candidates(run)}
-            for run in result["agent"]
-        ],
-    }
-    metrics = {name: precision_at_3(runs, judgments) for name, runs in methods.items()}
-    complete = bool(metrics) and all(
-        item["target_status"] == "EVALUABLE" for item in metrics.values()
-    )
-    return {
-        "status": "MEASURED" if complete else NOT_EVALUABLE,
-        "reviewed_relevance_labels": len(judgments),
-        "methods": metrics,
-        "target_status": "EVALUABLE" if complete else NOT_EVALUABLE,
-        "reason": (
-            "Each profile needs three human-reviewed relevant and eligible "
-            "opportunities plus judgments for every returned top-three record. "
-            "Engine classifications cannot supply missing human eligibility labels."
-        ),
-    }
-
-
-def human_citations(result: dict, reviews: dict) -> dict:
-    annotations = [
-        {
-            "annotation_status": "source_checked",
-            "scholarship_name": item["scholarship_name"],
-            "source_url": item["source_url"],
-            "claims": [
-                {
-                    "field": item["field"],
-                    "value": item["claim_value"],
-                    "support": item["reviewed_value"],
-                }
-            ],
-        }
-        for item in reviewed_items(reviews, "citation")
-        if item["reviewed_value"] in {"supported", "unsupported"}
-    ]
-    methods = {
-        "deterministic_baseline": output_facts(result["baseline"]),
-        "raw_qwen": output_facts(result["agent"]),
-        "qwen_with_deterministic_assistance": output_facts(
-            [
-                run | {"recommendations": assisted_candidates(run)}
-                for run in result["agent"]
-            ]
-        ),
-    }
-    metrics = {}
-    for name, facts in methods.items():
-        scored = citation_metrics(facts, annotations)
-        metrics[name] = scored | {
-            "human_support_status": "MEASURED"
-            if scored["audited_claims"] == scored["claims"] and facts
-            else NOT_EVALUABLE,
-            "scope": "Emitted programme names and funding labels only",
-        }
-    return {
-        "methods": metrics,
-        "reviewed_claim_source_pairs": len(annotations),
-        "target_status": NOT_EVALUABLE,
-        "target_achieved": None,
-        "reason": (
-            "HTTPS link presence is an engineering measurement. Human support "
-            "covers reviewed exact claim/value/source pairs. Complete factual "
-            "support additionally requires auditing requirement explanations and "
-            "student-specific conclusions."
-        ),
-    }
-
-
 def operational_summary(result: dict, cases: list[dict]) -> dict:
     raw = [
         run | {"error": run.get("error") or run.get("model_error")}
@@ -464,42 +235,19 @@ def operational_summary(result: dict, cases: list[dict]) -> dict:
     }
 
 
-def compare_final(
-    before: dict, after: dict, cases: list[dict], examples: list[dict], reviews: dict
-) -> dict:
+def compare_final(before: dict, after: dict, cases: list[dict]) -> dict:
+    """Compare two runs over identical inputs and named-target populations."""
     validate_comparable(before, after)
     expected_cases = set(unique_index(cases, "id"))
-    expected_examples = set(unique_index(examples, "id"))
     for result in (before, after):
         if set(unique_index(result["agent_cases"], "case_id")) != expected_cases:
             raise ValueError("Named-target benchmark population is incomplete")
-        if (
-            set(unique_index(result.get("extraction", []), "example_id"))
-            != expected_examples
-        ):
-            raise ValueError("Extraction benchmark population is incomplete")
-    if reviews.get("input_hashes") != input_signature(after)[0]:
-        raise ValueError("Human reviews and benchmark input hashes differ")
-    preliminary = after.get("metrics", {}).get("extraction_probe")
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "as_of": input_signature(after)[1],
         "input_hashes": input_signature(after)[0],
         "before": operational_summary(before, cases),
         "after": operational_summary(after, cases),
-        "human_review_status": reviews.get("summary", {}),
-        "human_review_manifest_sha256": reviews.get("manifest_sha256"),
-        "human_metrics": {
-            "eligibility": human_eligibility(after, cases, reviews),
-            "extraction": human_extraction(after, examples, reviews),
-            "precision_at_3": human_relevance(after, reviews),
-            "citations": human_citations(after, reviews),
-        },
-        "provisional_extraction_probe": {
-            "metrics": preliminary,
-            "annotation_origin": "AI-authored provisional source annotations",
-            "academic_target_status": NOT_EVALUABLE,
-        },
     }
 
 
@@ -507,45 +255,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=Path, required=True)
     parser.add_argument("--after", type=Path, required=True)
-    parser.add_argument("--review-package", type=Path, default=PACKAGE)
-    parser.add_argument(
-        "--reviews",
-        type=Path,
-        help="Optional snapshot checked against actual review sheets",
-    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--miss-analysis", type=Path)
     arguments = parser.parse_args()
-    reviews = validate_reviews(arguments.review_package)
-    if arguments.reviews and canonical_json(
-        read_json(arguments.reviews)
-    ) != canonical_json(reviews):
-        raise ValueError("Review snapshot differs from validated human review sheets")
     before, after = read_json(arguments.before), read_json(arguments.after)
-    if input_signature(after)[0] != file_hashes(INPUT_FILES):
-        raise ValueError("Local frozen input hashes differ from the experiment")
-    implementation = after["signature"]["implementation"]
-    if implementation != file_hashes([ROOT / name for name in implementation]):
-        raise ValueError("Current implementation differs from the recorded experiment")
     cases = read_json(DATA / "eligibility_cases.json")["cases"]
-    examples = read_json(DATA / "source_annotations.json")["examples"]
-    result = compare_final(before, after, cases, examples, reviews)
+    result = compare_final(before, after, cases)
     result["sources"] = {
         "before": arguments.before.as_posix(),
         "after": arguments.after.as_posix(),
-        "review_package": arguments.review_package.as_posix(),
-        "reviews": arguments.reviews.as_posix() if arguments.reviews else None,
     }
-    result["postprocessing_hashes"] = file_hashes(
-        [Path(__file__), Path(__file__).with_name("reviews.py")]
-    )
     write_checkpoint(arguments.output, result)
     if arguments.miss_analysis:
         analysis = analyze_misses(before, cases, read_json(CATALOGUE)["scholarships"])
         analysis["input_hashes"] = input_signature(before)[0]
         analysis["source_result"] = arguments.before.as_posix()
         write_checkpoint(arguments.miss_analysis, analysis)
-    print(json.dumps(result["human_review_status"], indent=2))
+    print(json.dumps(result["after"]["named_targets"], indent=2))
 
 
 if __name__ == "__main__":

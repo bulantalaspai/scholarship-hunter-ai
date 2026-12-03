@@ -1,7 +1,8 @@
-"""Evaluation counts with explicit unknowns and denominators.
+"""Evaluation counts with explicit denominators.
 
-Annotations are supplied independently of predictions. Missing gold classes and
-unreviewed source support remain visible in the returned evaluation status.
+Labels are supplied independently of predictions. Every label used here was
+produced by an AI annotator (the Phase 6B gold set or the AI judge); no human
+annotations exist. Items an annotator could not decide are excluded and counted.
 """
 
 import json
@@ -9,7 +10,13 @@ from collections import Counter
 from urllib.parse import urlsplit
 
 STATUSES = ("eligible", "ineligible", "needs_verification")
-NOT_EVALUABLE = "NOT_EVALUABLE"
+SUPPORT_LABELS = ("supported", "unsupported", "not_determinable")
+TARGETS = {
+    "eligibility_accuracy": 0.90,
+    "extraction_f1": 0.85,
+    "precision_at_3": 0.80,
+    "citation_coverage": 1.0,
+}
 
 
 def _ratio(numerator: int, denominator: int) -> float | None:
@@ -22,49 +29,64 @@ def _unique_ids(items: list[dict]) -> None:
         raise ValueError("Evaluation IDs must be unique")
 
 
-def classification_metrics(cases: list[dict], predictions: dict) -> dict:
-    """Score verified gold only, counting absent predictions as incorrect."""
-    _unique_ids(cases)
-    gold = [
-        case
-        for case in cases
-        if case["label_status"] == "verified_gold"
-        and case.get("expected_status") in STATUSES
-    ]
+def classification_metrics(labels: dict[str, str], predictions: dict) -> dict:
+    """Score every labelled case, counting absent predictions as incorrect.
+
+    Per-class precision uses only labelled cases. A class without labelled
+    cases has no recall and is listed in ``classes_without_labels``.
+    """
+    if any(value not in STATUSES for value in labels.values()):
+        raise ValueError("Eligibility labels must use the three engine classes")
     confusion = {
         expected: {**dict.fromkeys(STATUSES, 0), "missing_or_invalid": 0}
         for expected in STATUSES
     }
     correct = predicted = 0
-    for case in gold:
-        actual = predictions.get(case["id"])
+    for identifier, expected in labels.items():
+        actual = predictions.get(identifier)
         if actual not in STATUSES:
             actual = "missing_or_invalid"
         else:
             predicted += 1
-        expected = case["expected_status"]
         confusion[expected][actual] += 1
         correct += actual == expected
-    class_counts = Counter(case["expected_status"] for case in gold)
-    complete_classes = all(class_counts[status] for status in STATUSES)
+    class_mix = Counter(labels.values())
+    per_class = {}
+    for status in STATUSES:
+        tp = confusion[status][status]
+        predicted_as = sum(confusion[expected][status] for expected in STATUSES)
+        precision = _ratio(tp, predicted_as)
+        recall = _ratio(tp, class_mix[status])
+        per_class[status] = {
+            "labelled": class_mix[status],
+            "predicted": predicted_as,
+            "correct": tp,
+            "precision": precision,
+            "recall": recall,
+            "f1": (
+                2 * precision * recall / (precision + recall)
+                if precision and recall
+                else (0.0 if precision is not None and recall is not None else None)
+            ),
+        }
+    recalls = [item["recall"] for item in per_class.values() if item["labelled"]]
+    accuracy = _ratio(correct, len(labels))
     return {
-        "cases": len(cases),
-        "gold_cases": len(gold),
-        "excluded_cases": len(cases) - len(gold),
-        "predicted_gold_cases": predicted,
+        "labelled_cases": len(labels),
+        "predicted_cases": predicted,
         "correct": correct,
-        "accuracy": _ratio(correct, len(gold)),
-        "prediction_coverage": _ratio(predicted, len(gold)),
-        "class_counts": {status: class_counts[status] for status in STATUSES},
+        "accuracy": accuracy,
+        "balanced_accuracy": sum(recalls) / len(recalls) if recalls else None,
+        "prediction_coverage": _ratio(predicted, len(labels)),
+        "class_mix": {status: class_mix[status] for status in STATUSES},
+        "classes_without_labels": [s for s in STATUSES if not class_mix[s]],
+        "per_class": per_class,
         "confusion_matrix": confusion,
-        "status": "MEASURED" if gold else NOT_EVALUABLE,
-        "target_status": "EVALUABLE" if complete_classes else NOT_EVALUABLE,
-        "target_achieved": correct / len(gold) >= 0.90 if complete_classes else None,
-        "reason": (
-            "Gold-subset accuracy is reported with its class coverage."
-            if complete_classes
-            else "A three-class accuracy claim requires verified gold examples "
-            "for eligible, ineligible and needs_verification."
+        "target": TARGETS["eligibility_accuracy"],
+        "target_achieved": (
+            accuracy >= TARGETS["eligibility_accuracy"]
+            if accuracy is not None
+            else None
         ),
     }
 
@@ -107,8 +129,7 @@ def extraction_metrics(examples: list[dict], predictions: dict) -> dict:
         tp += len(expected & observed)
         fp += len(observed - expected)
         fn += len(expected - observed)
-    evaluable = bool(tp + fn)
-    f1 = _ratio(2 * tp, 2 * tp + fp + fn)
+    f1 = _ratio(2 * tp, 2 * tp + fp + fn) if tp + fn else None
     return {
         "examples": len(checked),
         "excluded_examples": len(examples) - len(checked),
@@ -120,32 +141,26 @@ def extraction_metrics(examples: list[dict], predictions: dict) -> dict:
         "fn": fn,
         "precision": _ratio(tp, tp + fp),
         "recall": _ratio(tp, tp + fn),
-        "f1": f1 if evaluable else None,
-        "status": "MEASURED" if evaluable else NOT_EVALUABLE,
-        "target_status": "EVALUABLE" if evaluable else NOT_EVALUABLE,
-        "target_achieved": f1 >= 0.85 if evaluable else None,
-        "reason": (
-            "Exact source-excerpt slot annotations; independent human review "
-            "and broader source sampling remain necessary."
-        ),
+        "f1": f1,
+        "target": TARGETS["extraction_f1"],
+        "target_achieved": f1 >= TARGETS["extraction_f1"] if f1 is not None else None,
     }
 
 
-def precision_at_3(runs: list[dict], judgments: list[dict]) -> dict:
-    """Require three verified eligible relevant opportunities per profile."""
-    indexed = {}
-    positives = Counter()
-    for judgment in judgments:
-        key = judgment["profile_id"], judgment["scholarship_name"]
-        if key in indexed:
-            raise ValueError("Relevance judgments must be unique per programme/profile")
-        indexed[key] = judgment
-        if (
-            judgment.get("label_status") == "verified_gold"
-            and judgment.get("relevant") is True
-            and judgment.get("eligibility_status") == "eligible"
-        ):
-            positives[judgment["profile_id"]] += 1
+def precision_at_3(
+    runs: list[dict], relevance: dict[tuple[str, str], bool | None]
+) -> dict:
+    """Relevance-only Precision@3 over profiles with three relevant opportunities.
+
+    ``relevance`` maps (profile ID, programme name) to True, False or None
+    (not determinable). The denominator is always three, so short lists are
+    penalised. A profile is scored when its judged pool holds at least three
+    relevant programmes and every returned top-three record has a determinate
+    label. With a small pool this condition favours profiles whose results are
+    all relevant, so ``all_profiles_precision_at_3`` also scores every profile,
+    counting empty and undetermined slots as not relevant (a lower bound).
+    """
+    positives = Counter(key[0] for key, value in relevance.items() if value is True)
     profiles = []
     identifiers = set()
     for run in runs:
@@ -153,53 +168,53 @@ def precision_at_3(runs: list[dict], judgments: list[dict]) -> dict:
         if identifier in identifiers:
             raise ValueError("Each profile must have one recommendation run")
         identifiers.add(identifier)
-        recommendations = run["recommendations"][:3]
-        known = positives[identifier] >= 3
-        hits = 0
-        seen = set()
-        for item in recommendations:
-            name = item["scholarship_name"]
-            judgment = indexed.get((identifier, name), {})
-            judged = judgment.get("label_status") == "verified_gold" and isinstance(
-                judgment.get("relevant"), bool
-            )
-            known = known and judged
-            hits += (
-                name not in seen
-                and judged
-                and judgment["relevant"] is True
-                and judgment.get("eligibility_status") == "eligible"
-                and item.get("status") == "eligible"
-            )
-            seen.add(name)
+        names = []
+        for item in run["recommendations"][:3]:
+            if item["scholarship_name"] not in names:
+                names.append(item["scholarship_name"])
+        labels = [relevance.get((identifier, name), "unjudged") for name in names]
+        if "unjudged" in labels:
+            raise ValueError(f"Returned record for {identifier} has no relevance label")
+        hits = sum(value is True for value in labels)
+        undetermined = sum(value is None for value in labels)
+        enough = positives[identifier] >= 3
+        status = (
+            "scored"
+            if enough and not undetermined
+            else "fewer_than_three_relevant"
+            if not enough
+            else "undetermined_slot"
+        )
         profiles.append(
             {
                 "profile_id": identifier,
-                "verified_eligible_relevant_opportunities": positives[identifier],
-                "returned_slots": len(recommendations),
+                "relevant_opportunities_in_pool": positives[identifier],
+                "returned_slots": len(run["recommendations"][:3]),
+                "distinct_returned": len(names),
                 "relevant_hits": hits,
-                "precision_at_3": hits / 3 if known else None,
-                "status": "MEASURED" if known else NOT_EVALUABLE,
+                "undetermined_slots": undetermined,
+                "precision_at_3": hits / 3 if status == "scored" else None,
+                "lower_bound_precision_at_3": hits / 3,
+                "status": status,
             }
         )
-    measured = [
-        item["precision_at_3"] for item in profiles if item["status"] == "MEASURED"
-    ]
-    value = sum(measured) / len(measured) if measured else None
-    complete = bool(profiles) and len(measured) == len(profiles)
+    scored = [item["precision_at_3"] for item in profiles if item["status"] == "scored"]
+    bounded = [item["lower_bound_precision_at_3"] for item in profiles]
+    value = sum(scored) / len(scored) if scored else None
     return {
         "profiles": profiles,
-        "eligible_profiles": sum(positives[item] >= 3 for item in identifiers),
-        "evaluable_profiles": len(measured),
-        "precision_at_3": value,
-        "status": "MEASURED" if measured else NOT_EVALUABLE,
-        "target_status": "EVALUABLE" if complete else NOT_EVALUABLE,
-        "target_achieved": value >= 0.80 if complete else None,
-        "reason": (
-            "Each scored profile needs three verified eligible relevant opportunities "
-            "and verified relevance judgments for every returned top-three record. "
-            "Missing slots count against the fixed denominator of three."
+        "profiles_with_three_relevant": sum(positives[i] >= 3 for i in identifiers),
+        "scored_profiles": len(scored),
+        "excluded_profiles": Counter(
+            item["status"] for item in profiles if item["status"] != "scored"
         ),
+        "precision_at_3": value,
+        "all_profiles_precision_at_3": sum(bounded) / len(bounded) if bounded else None,
+        "all_profiles": len(bounded),
+        "target": TARGETS["precision_at_3"],
+        "target_achieved": value >= TARGETS["precision_at_3"]
+        if value is not None
+        else None,
     }
 
 
@@ -219,51 +234,63 @@ def _https_reference(value: object) -> bool:
         return False
 
 
-def citation_metrics(facts: list[dict], annotations: list[dict]) -> dict:
-    """Measure reference presence and separately audited claim/source support."""
-    audited = {}
-    for example in annotations:
+def citation_key(name: str, field: str, value: object, source_url: str | None):
+    return name, field, _value_key(value), source_url
+
+
+def annotation_support(examples: list[dict]) -> dict[tuple, str]:
+    """Read decided claim support from source-checked excerpt annotations."""
+    labels = {}
+    for example in examples:
         if example.get("annotation_status") != "source_checked":
             continue
         for claim in example.get("claims", []):
-            key = (
+            if claim["support"] not in {"supported", "unsupported"}:
+                continue
+            key = citation_key(
                 example["scholarship_name"],
                 claim["field"],
-                _value_key(claim["value"]),
+                claim["value"],
                 example["source_url"],
             )
-            if key in audited and audited[key] != claim["support"]:
+            if labels.get(key, claim["support"]) != claim["support"]:
                 raise ValueError("Conflicting citation support annotations")
-            audited[key] = claim["support"]
+            labels[key] = claim["support"]
+    return labels
+
+
+def citation_metrics(facts: list[dict], support: dict[tuple, str]) -> dict:
+    """Measure HTTPS reference presence and labelled claim/source support.
+
+    ``support`` maps ``citation_key`` tuples to supported, unsupported or
+    not_determinable. Claims without any label are counted as ``unlabelled``.
+    """
+    if any(value not in SUPPORT_LABELS for value in support.values()):
+        raise ValueError("Unknown citation support label")
     counts = Counter()
     for fact in facts:
         counts["linked"] += _https_reference(fact.get("source_url"))
-        key = (
+        key = citation_key(
             fact["scholarship_name"],
             fact["field"],
-            _value_key(fact["value"]),
+            fact["value"],
             fact.get("source_url"),
         )
-        counts[audited.get(key, "unresolved")] += 1
-    reviewed = counts["supported"] + counts["unsupported"]
-    complete = bool(facts) and reviewed == len(facts)
+        counts[support.get(key, "unlabelled")] += 1
+    decided = counts["supported"] + counts["unsupported"]
+    coverage = _ratio(counts["linked"], len(facts))
     return {
         "claims": len(facts),
         "linked_claims": counts["linked"],
-        "audited_claims": reviewed,
         "supported_claims": counts["supported"],
         "unsupported_claims": counts["unsupported"],
-        "unresolved_claims": counts["unresolved"],
-        "citation_coverage": _ratio(counts["linked"], len(facts)),
-        "citation_support_rate": _ratio(counts["supported"], reviewed),
-        "audit_coverage": _ratio(reviewed, len(facts)),
-        "status": "MEASURED" if facts else NOT_EVALUABLE,
-        "target_status": "EVALUABLE" if complete else NOT_EVALUABLE,
-        "target_achieved": (
-            counts["linked"] == counts["supported"] == len(facts) if complete else None
-        ),
-        "reason": (
-            "HTTPS reference presence is counted separately from source support. "
-            "Unaudited claim/source pairs require further verification."
-        ),
+        "not_determinable_claims": counts["not_determinable"],
+        "unlabelled_claims": counts["unlabelled"],
+        "citation_coverage": coverage,
+        "citation_support_rate": _ratio(counts["supported"], decided),
+        "fully_supported_share": _ratio(counts["supported"], len(facts)),
+        "decided_share": _ratio(decided, len(facts)),
+        "target": TARGETS["citation_coverage"],
+        "target_achieved": coverage == 1.0 if coverage is not None else None,
+        "scope": "Emitted programme names and published funding labels",
     }

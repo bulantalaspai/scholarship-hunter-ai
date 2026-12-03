@@ -17,7 +17,9 @@ and official evidence URLs. Rationales refer to the evidence definitions below.
 An AI research assistant authored the annotations through official-source
 inspection independently of eligibility-engine and model outputs. Gold denotes a
 decisive source-backed negative condition under the stated evaluation convention.
-Team or instructor adjudication is pending. This is an initial annotation set.
+**No human reviewed these labels.** "Gold" here means AI-authored and
+source-backed, not human-validated. Cases and judgments without gold labels are
+labelled separately by an AI judge in [`../ai_judge/`](../ai_judge/README.md).
 
 ## Label definitions
 
@@ -89,16 +91,11 @@ and 30 unresolved judgments.
 
 The gold accuracy subset has one class and heavily repeated conditions. Its
 sample count represents profile/record pairs, with two decisive evidence families
-and shared sources. It provides a limited negative-case accuracy measurement.
-The proposal's three-class accuracy target remains **NOT EVALUABLE** because
-verified positive and complete independently adjudicated uncertainty labels are
-absent. Provisional-label agreement must be reported separately.
-
-Recommendation Precision@3 remains **NOT EVALUABLE**. No profile has three
-independently verified eligible and relevant opportunities. Unresolved judgments
-must retain their null values during evaluation. Topic similarity, engine
-classification and presence in a recommendation list cannot create a positive
-relevance label.
+and shared sources. The 20 provisional and 10 unresolved eligibility cases, and
+every relevance and citation item without a gold label, are labelled by the AI
+judge. The scorer (`python -m backend.evaluation.score`) combines both sources and
+reports results per label source. See
+[evaluation/EVALUATION_REPORT.md](../EVALUATION_REPORT.md) for the method and limits.
 
 Additional source-extraction and citation annotations are maintained in their own
 files. Their sampling scope and review status should be considered separately
