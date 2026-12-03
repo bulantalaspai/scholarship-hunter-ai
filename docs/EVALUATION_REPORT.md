@@ -1,5 +1,7 @@
 # Scholarship Hunter AI evaluation and reliability
 
+> **Historical record.** This report describes Phase 6B as it stood on 2026-11-12. The human-review evaluation it refers to was removed on 2026-12-03 and was never carried out. Statements below that a metric is "NOT EVALUABLE" reflect that phase's policy of waiting for human labels. Current metrics, scored automatically against AI-produced labels, are in [evaluation/EVALUATION_REPORT.md](../evaluation/EVALUATION_REPORT.md).
+
 Assessment date **2026-11-12**. Experiments use the 22-record catalogue and the installed local **qwen3:4b-instruct** through **Ollama 0.40.16**, with Python **3.14.2** on Windows. The project reports an RTX 3050 with 6 GB VRAM. Runtime GPU utilization was unmeasured.
 
 The deterministic baseline produced candidates for **19/20 profiles**. The model produced validated selections for **3/20**. The combined model and deterministic-fallback response covered **12/20**. The source-excerpt probe measured **77.27% precision, 91.89% recall and 83.95% F1**. Proposal-level targets remain **NOT EVALUABLE** under the annotation and coverage limits below.

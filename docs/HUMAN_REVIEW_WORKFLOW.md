@@ -5,6 +5,10 @@ compare a draft with its stored official-source excerpts, record field-level
 decisions, and separately approve and publish a catalogue record. The seven
 Phase 8C drafts start pending review. The active catalogue contains 22 records.
 
+This is a product workflow for curating catalogue records. It is unrelated to
+the academic evaluation, which uses AI-produced labels only; see
+[evaluation/EVALUATION_REPORT.md](../evaluation/EVALUATION_REPORT.md).
+
 ## Start a private session on Windows
 
 From the repository root, start the API in a PowerShell window. If a local API

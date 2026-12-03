@@ -1,5 +1,7 @@
 # AI agent retrieval and reliability
 
+> **Historical record.** This report describes Phase 6C as it stood on 2026-11-13. The human-review evaluation it refers to was removed on 2026-12-03 and was never carried out. Statements below that a metric is "NOT EVALUABLE" reflect that phase's policy of waiting for human labels. Current metrics, scored automatically against AI-produced labels, are in [evaluation/EVALUATION_REPORT.md](../evaluation/EVALUATION_REPORT.md).
+
 ## Scope and reproducibility
 
 Phase 6C uses the frozen Phase 6B population of 20 synthetic student profiles,
@@ -222,7 +224,7 @@ and **Tursbekov Darkhan**, covering closed calls, funding preference, missing
 admission evidence, unsupported extraction booleans, payment-period semantics,
 relevance and citation support. It contains **zero completed human reviews**.
 Each item includes evidence references and an empty reviewer/date/decision/rationale
-template. [Human-review package](../evaluation/review/README.md)
+template. The Phase 6C human-review package was removed on 2026-12-03 without any completed review.
 
 | Proposal metric | Target | Decision and missing evidence |
 | --- | --- | --- |

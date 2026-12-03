@@ -22,7 +22,7 @@ work independently of Ollama. Applicant accounts remain outside the scope.
 Phase 6B adds synthetic evaluation data, reproducible baseline and real-model
 experiments, and deterministic candidates when a model run has no validated
 selection. Measured results and annotation limits are documented in
-[the evaluation report](docs/EVALUATION_REPORT.md).
+[the evaluation report](evaluation/EVALUATION_REPORT.md).
 No database server, paid API, cloud account,
 credentials, or personal student data is required. All application data stays
 in a local SQLite file. Development servers bind to `127.0.0.1` only.
@@ -651,93 +651,58 @@ different candidates and model-selected plans; normal limits still apply.
 
 ## Academic evaluation
 
-[Evaluation data](evaluation/data/README.md) defines 20 synthetic profiles,
-60 eligibility cases, 80 relevance judgments and 12 short official-source
-extraction examples. Source-backed negative labels, provisional expectations
-and unresolved judgments carry explicit statuses. Team adjudication is pending.
+All proposal metrics are produced automatically. **Every label is AI-produced; no
+human annotation or validation was performed.** The full method, results against
+the proposal targets and limitations are in
+[evaluation/EVALUATION_REPORT.md](evaluation/EVALUATION_REPORT.md).
 
-Run the deterministic baseline locally from the repository root:
+- [Evaluation data](evaluation/data/README.md) defines 20 synthetic profiles,
+  60 named-programme eligibility cases, 80 relevance judgments and 12 short
+  official-source extraction examples. Its "verified_gold" labels were written by
+  an AI research assistant in Phase 6B.
+- [AI-judge labels](evaluation/ai_judge/README.md) cover the items without gold
+  labels: 30 eligibility cases, 57 pooled profile/programme relevance pairs and
+  10 claim/source citation pairs. Each row has a label, a confidence level, a
+  short evidence-based rationale and the annotator
+  `claude-opus-5.5 (AI judge)`. Undecidable items are `not_determinable`.
+
+Run the deterministic baseline only (no model; agent metrics are marked `NOT_RUN`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.evaluation.run --output "$env:TEMP\scholarship-baseline-evaluation.json"
 ```
 
-Run the installed local model on all 20 recommendation requests, 60 case-specific
-audits and 12 extraction examples:
+Run the installed local model on all 20 recommendation requests, 60 named-programme
+audits and 12 extraction examples. The finished file contains every metric:
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.evaluation.run --real-model --output "$env:TEMP\scholarship-evaluation.json"
 ```
 
-Continue an interrupted run with the same output path:
+Continue an interrupted run with the same output path by adding `--resume`. The
+runner uses temporary SQLite data, writes an atomic checkpoint after each request,
+and on resume verifies input and implementation hashes, the fixed assessment date,
+Ollama version and model digest.
+
+Re-score saved runs, and compare them, with one command:
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.run --real-model --resume --output "$env:TEMP\scholarship-evaluation.json"
+.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-03.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
 ```
 
-The runner uses temporary SQLite data and records an atomic checkpoint after each
-request. Resume verifies normalized input and implementation hashes, the fixed
-assessment date, Ollama version and model digest. The JSON contains per-profile
-results, case verdicts, model-round diagnostics, tool traces, timings and explicit
-metric denominators. The extraction task is an evaluation-only excerpt probe.
-Its annotations are excluded from model input.
+The scorer rejects a run whose catalogue or evaluation data differ from the local
+files, records hashes of the AI-judge files, and reports whether the run's agent
+code matches the current checkout. The recorded result is
+[scores_2026-12-03.json](evaluation/results/scores_2026-12-03.json).
 
-The recorded experiment and its error analysis appear in
-[EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md). Accuracy on source-backed
-negative cases, draft-label agreement, source-excerpt extraction scores, reference
-presence and audited source support have defined sample scopes. Proposal-level
-targets remain **NOT EVALUABLE** where gold classes, independently verified
-positive relevance or complete claim audits are missing. Ordinary test commands
-below use mocked inference and source transport.
-
-### Retrieval reliability comparison
-
-The Phase 6C comparison retains the same profiles, cases, source annotations,
-catalogue and fixed assessment date. Raw Qwen selections, deterministic discovery,
-fallback assistance and model errors have separate measurements. Read the methods,
-executed results and limitations in [RELIABILITY_REPORT.md](docs/RELIABILITY_REPORT.md).
-The [review package](evaluation/review/README.md) contains seven annotation items
-for Talaspay Bulan, Sayat Nuradil and Tursbekov Darkhan. Human adjudication is pending.
-
-After running the evaluation command above with a fresh output path, compare it
-against the recorded Phase 6B results.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.reliability --before evaluation/results/native_2026-11-12.json --after "$env:TEMP\scholarship-evaluation.json" --fresh-before evaluation/results/reliability_before_2026-11-13.json --output "$env:TEMP\scholarship-reliability-comparison.json"
-```
-
-The comparator checks identical input hashes, dates and request populations.
-Retention recall measures preservation of the deterministic candidate pool.
-Independent relevance and complete three-class eligibility accuracy require
-human-reviewed evidence and positive cases before proposal targets can be scored.
-
-### Final retrieval and independent human review
-
-Phase 6D compares the frozen Phase 6C result with a new run using the same
-20 profiles, 60 named-target cases and 12 extraction excerpts. The alias registry
-is recorded as implementation configuration. Original benchmark hashes stay
-separate from human-review evidence. Methods, measured results, remaining failures
-and academic measurement limits appear in [FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md).
-
-The [human-review package](evaluation/human_review/README.md) contains 284 provisional
-items and 568 blank assignments across Talaspay Bulan, Sayat Nuradil and Tursbekov
-Darkhan. It includes the 60 eligibility cases, 120 extraction slots, 80 relevance
-judgments and 24 citation checks. Two assigned reviewers independently complete
-each item under the documented project protocol.
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.reviews validate --package evaluation/human_review
-.\.venv\Scripts\python.exe -m backend.evaluation.run --real-model --output "$env:TEMP\scholarship-final-run.json"
-.\.venv\Scripts\python.exe -m backend.evaluation.final --before evaluation/results/reliability_after_2026-11-13.json --after "$env:TEMP\scholarship-final-run.json" --review-package evaluation/human_review --output "$env:TEMP\scholarship-final-summary.json"
-```
-
-The final comparator validates the actual CSV sheets before scoring. An optional
-`--reviews` snapshot must match freshly validated sheets. Pending, partial,
-disputed and unresolved judgments supply no final labels. Human-reviewed
-`needs_verification` remains a valid eligibility class. Citation attestations must
-refer to the cited page, with section fragments allowed. Current human-label
-academic metrics remain **NOT EVALUABLE** until the required independent evidence
-is available.
+Earlier phase reports remain as history:
+[EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md) (Phase 6B),
+[RELIABILITY_REPORT.md](docs/RELIABILITY_REPORT.md) (Phase 6C) and
+[FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md) (Phase 6D). Their
+"NOT EVALUABLE" statements reflect a human-review plan that was removed on
+2026-12-03 without any review being completed. The Phase 6C/6D comparison
+commands (`backend.evaluation.reliability` and `backend.evaluation.final`) still
+work for operational before/after comparisons.
 
 ## Tests and checks
 
