@@ -2,6 +2,7 @@
 
 python -m backend.evaluation.reliability --before BEFORE --after AFTER --output OUTPUT
 An optional --fresh-before file retains the same-day 20-profile reproduction.
+Proposal metrics and targets are produced by ``backend.evaluation.score``.
 """
 
 import argparse
@@ -9,7 +10,7 @@ import json
 import statistics
 from pathlib import Path
 
-from backend.evaluation.metrics import citation_metrics
+from backend.evaluation.metrics import annotation_support, citation_metrics
 from backend.evaluation.run import (
     DATA,
     INPUT_FILES,
@@ -19,8 +20,6 @@ from backend.evaluation.run import (
     read_json,
     write_checkpoint,
 )
-
-NOT_EVALUABLE = "NOT_EVALUABLE"
 
 
 def ratio(numerator: int, denominator: int) -> float | None:
@@ -143,7 +142,7 @@ def retention_metrics(baseline: list[dict], agent: list[dict]) -> dict:
         ),
         "scope": (
             "Retention against deterministic retrieval of uncertain candidates. "
-            "Relevant or truly eligible candidate recall remains NOT EVALUABLE. "
+            "Relevance is scored separately by Precision@3 (backend.evaluation.score). "
             "Assistance is needed when public candidates contain IDs absent from "
             "the raw model selection. Canonical discovery presence alone is excluded."
         ),
@@ -209,7 +208,7 @@ def case_assessment_metrics(cases: list[dict], runs: list[dict], field: str) -> 
         },
         "scope": (
             "Agreement with frozen AI-authored source-checked or provisional labels. "
-            "Independent human review is pending. This is not validated gold accuracy."
+            "No human validation was performed."
         ),
     }
 
@@ -263,17 +262,13 @@ def experiment_summary(result: dict, cases: list[dict], examples: list[dict]) ->
     assisted = [run | {"recommendations": assisted_candidates(run)} for run in observed]
     audited = result.get("agent_cases", result.get("diagnostic_cases", []))
     citations = {}
+    support = annotation_support(examples)
     for name, field in (
         ("raw_model", "recommendations"),
         ("canonical_discovery", "discovery_candidates"),
         ("legacy_fallback", "fallback_recommendations"),
     ):
-        citations[name] = citation_metrics(output_facts(agent, field), examples)
-        citations[name].update(
-            target_status=NOT_EVALUABLE,
-            target_achieved=None,
-            scope="Programme names and funding labels only; human claim audit pending",
-        )
+        citations[name] = citation_metrics(output_facts(agent, field), support)
     return {
         "baseline_operational": operational_metrics(result["baseline"]),
         "raw_model_operational": operational_metrics(observed),
@@ -339,31 +334,16 @@ def compare_experiments(
         "as_of": as_of,
         "input_hashes": hashes,
         "comparisons": comparisons,
-        "proposal_targets": {
-            metric: {
-                "status": NOT_EVALUABLE,
-                "achieved": None,
-                "reason": reason,
-            }
-            for metric, reason in {
-                "eligibility_accuracy": (
-                    "AI-authored labels await human review "
-                    "and lack positive gold classes."
-                ),
-                "extraction_f1": (
-                    "Short-excerpt annotations await independent human review "
-                    "and broader sampling."
-                ),
-                "precision_at_3": (
-                    "Profiles lack three independently verified eligible "
-                    "and relevant positives."
-                ),
-                "citation_coverage": (
-                    "Link presence is measured in a limited claim scope. "
-                    "Complete independent support auditing is pending."
-                ),
-            }.items()
-        },
+        "proposal_targets": (
+            "Scored by backend.evaluation.score against AI-produced labels."
+        ),
+    }
+
+
+def comparisons_summary(result: dict) -> dict:
+    return {
+        name: item["raw_model_operational"]["recommendation_coverage"]
+        for name, item in result["comparisons"].items()
     }
 
 
@@ -394,7 +374,7 @@ def main() -> None:
         else None,
     }
     write_checkpoint(arguments.output, result)
-    print(json.dumps(result["proposal_targets"], indent=2))
+    print(json.dumps(comparisons_summary(result), indent=2))
 
 
 if __name__ == "__main__":

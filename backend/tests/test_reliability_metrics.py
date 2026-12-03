@@ -201,7 +201,7 @@ def test_duplicate_cases_and_profiles_cannot_inflate_sample_size():
         )
 
 
-def test_empty_metrics_and_proposal_targets_do_not_create_perfect_scores():
+def test_empty_metrics_do_not_create_perfect_scores():
     result = experiment()
     result.update(baseline=[], agent=[])
     summary = compare_experiments(result, result, [], [])
@@ -211,10 +211,7 @@ def test_empty_metrics_and_proposal_targets_do_not_create_perfect_scores():
         ]
         is None
     )
-    assert all(
-        target["status"] == "NOT_EVALUABLE" and target["achieved"] is None
-        for target in summary["proposal_targets"].values()
-    )
+    assert "backend.evaluation.score" in summary["proposal_targets"]
     assert round_metrics([])["maximum_reported_prompt_tokens"] is None
 
 
