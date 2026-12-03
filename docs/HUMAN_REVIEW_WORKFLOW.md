@@ -87,6 +87,46 @@ stipend stays blocked when that artifact is absent.
   review API, clear both `SCHOLARSHIP_REVIEW_*` settings for the queue and key,
   and restart normally. Generate a fresh key for each review session.
 
+## Review a local proposal batch
+
+The optional batch screen reads a local JSON bundle of assistant suggestions.
+The bundle stays separate from the field-decision audit. Its research worksheet
+can cite additional official pages. An acceptance still requires a value and
+literal evidence from that draft's own verified staged source. Sources with
+unresolved conflicts keep their existing gates.
+
+From the repository root, prepare the Phase 8E bundle using the local
+worksheet, supplemental evidence manifest, and staged excerpts. The script
+opens the queue read-only. For a new run alongside an existing bundle, use
+`--output` with a fresh filename.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.prepare_review_proposals
+$env:SCHOLARSHIP_REVIEW_PROPOSALS = (Resolve-Path '.local-run/collection/batch-review-proposals.json').Path
+```
+
+Set the proposal path in the API PowerShell window before starting Uvicorn.
+Keep the bundle under `.local-run/`. Set the review queue and access key as
+described above.
+
+1. Unlock the private dashboard and select **Review proposals**. Inspect
+   the programme rows, proposed values, quoted passages, citation URLs, and
+   retrieval dates. The research worksheet records further information that
+   may need a separate staged excerpt.
+2. Select the field decisions to record across programmes. **Select supported
+   fields** selects the accepted proposals that passed validation. You can
+   leave any row unchecked or individually choose **Reject** or **Mark
+   unresolved** with a rationale. Fields with a confirmed human decision are
+   protected from batch updates.
+3. Enter your own reviewer name or ID and confirm that you have reviewed the
+   selected evidence. **Record selected decisions** saves the selected fields
+   in one transaction. If a field can no longer be confirmed, refresh the
+   proposals and review the selection again.
+4. Scholarship approval and publication remain separate actions in the
+   manual review screen. A programme still needs supported core fields for
+   approval. Preserve the archived evidence and make verified backups of the
+   staging database and catalogue before review writes.
+
 ## Local verification
 
 Stop the development servers before running Chromium tests. Playwright starts

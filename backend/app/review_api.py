@@ -28,6 +28,12 @@ from backend.collection.funding_evidence import (
     extract_funding,
     funding_conflicts,
 )
+from backend.collection.proposals import (
+    MAX_BATCH_BODY,
+    BatchConfirmation,
+    ProposalDocument,
+    load_proposals,
+)
 from backend.collection.review import decide
 
 TOKEN_PATTERN = r"[A-Za-z0-9_-]{32,128}"
@@ -35,9 +41,6 @@ LOOPBACK_ORIGIN = r"http://(?:127\.0\.0\.1|localhost|\[::1\]):[0-9]{1,5}"
 DEFAULT_ORIGINS = ("http://127.0.0.1:5173", "http://localhost:5173")
 MAX_BODY = 32_768
 NO_STORE = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
-MCCALL_SOURCE = (
-    "https://www.mcgill.ca/gradapplicants/funding/external/mccall-macbain-scholarship"
-)
 MCCALL_FUNDING_FILE = (
     Path(__file__).resolve().parents[2]
     / ".local-run/collection/phase-08c/mccall-funding-evidence.json"
@@ -50,6 +53,7 @@ class ReviewSettings:
     token: str = field(repr=False)
     origins: tuple[str, ...] = DEFAULT_ORIGINS
     funding_file: Path | None = None
+    proposal_file: Path | None = None
 
     def __post_init__(self) -> None:
         if not re.fullmatch(TOKEN_PATTERN, self.token):
@@ -67,6 +71,14 @@ class ReviewSettings:
             raise ValueError("Use an existing local review SQLite file")
         if not self.stage_path.is_file():
             raise ValueError("The review queue must be an existing SQLite file")
+        if self.proposal_file is not None:
+            path = self.proposal_file
+            raw = str(path)
+            if raw.startswith(("//", "\\\\")) or "://" in raw:
+                raise ValueError("Use an existing local proposal document")
+            path = path.resolve()
+            if str(path).startswith(("//", "\\\\")) or not path.is_file():
+                raise ValueError("Use an existing local proposal document")
 
     @classmethod
     def from_environment(cls) -> ReviewSettings | None:
@@ -79,6 +91,7 @@ class ReviewSettings:
                 "Configure SCHOLARSHIP_REVIEW_STAGE and SCHOLARSHIP_REVIEW_TOKEN"
             )
         configured = os.environ.get("SCHOLARSHIP_REVIEW_ORIGINS")
+        proposals = os.environ.get("SCHOLARSHIP_REVIEW_PROPOSALS")
         return cls(
             stage_path=Path(path),
             token=token,
@@ -88,6 +101,7 @@ class ReviewSettings:
                 else DEFAULT_ORIGINS
             ),
             funding_file=MCCALL_FUNDING_FILE if MCCALL_FUNDING_FILE.is_file() else None,
+            proposal_file=Path(proposals) if proposals else None,
         )
 
 
@@ -164,7 +178,12 @@ def _guard(request: Request, settings: ReviewSettings) -> None:
             or "transfer-encoding" in request.headers
         ):
             raise _error(411, "Review actions require a bounded request body.")
-        if int(lengths[0]) > MAX_BODY:
+        limit = (
+            MAX_BATCH_BODY
+            if request.url.path == "/api/review/proposals/confirm"
+            else MAX_BODY
+        )
+        if int(lengths[0]) > limit:
             raise _error(413, "The review request is too large.")
 
 
@@ -235,7 +254,7 @@ def review_router(settings: ReviewSettings) -> APIRouter:
             FundingEvidence.model_validate_json(json.dumps(item))
             for item in draft.get("funding_observations", [])
         )
-        is_mccall = draft["official_source_url"] == MCCALL_SOURCE
+        is_mccall = draft["official_source_url"] == dashboard.MCCALL_SOURCE
         related = supplemental if is_mccall else ()
         conflicts = funding_conflicts(observations + related)
         if is_mccall or any(item.status != "distinct_cycles" for item in conflicts):
@@ -294,6 +313,48 @@ def review_router(settings: ReviewSettings) -> APIRouter:
     @router.get("/drafts/{draft_id}")
     def get_draft(draft_id: DraftId):
         return authorized_detail(draft_id)
+
+    def current_proposals() -> tuple[str, ProposalDocument]:
+        if settings.proposal_file is None:
+            raise _error(409, "No local proposal document is configured.")
+        try:
+            return load_proposals(settings.proposal_file)
+        except ValueError as error:
+            raise _error(409, "The local proposal document is invalid.") from error
+        except OSError as error:
+            raise _error(503, "The local proposal document is unavailable.") from error
+
+    @router.get("/proposals")
+    def proposals():
+        if settings.proposal_file is None:
+            return {"revision": None, "drafts": []}
+        revision, document = current_proposals()
+        try:
+            return {
+                "revision": revision,
+                "drafts": dashboard.inspect_proposals(staging, document),
+            }
+        except ValueError as error:
+            raise _error(409, "The proposals do not match the review queue.") from error
+        except sqlite3.Error as error:
+            raise _error(503, "The local review queue is unavailable.") from error
+
+    @router.post("/proposals/confirm")
+    def confirm_proposals(data: BatchConfirmation):
+        revision, document = current_proposals()
+        if revision != data.revision:
+            raise _error(409, "The proposal document has changed. Review it again.")
+        try:
+            return {"recorded": dashboard.confirm_proposals(staging, document, data)}
+        except ValueError as error:
+            message = (
+                "A proposed value did not pass review validation."
+                if isinstance(error, ValidationError)
+                else str(error)
+            )
+            raise _error(409, message) from error
+        except (OSError, sqlite3.Error) as error:
+            raise _error(503, "The local review database is unavailable.") from error
 
     @router.post("/drafts/{draft_id}/fields/{field_id}")
     def save_field(draft_id: DraftId, field_id: FieldKey, data: FieldDecision):

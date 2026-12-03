@@ -8,6 +8,7 @@ import {
 } from '../review'
 import type { ReviewDetail, ReviewSummary } from '../review'
 import ReviewEvidence, { StipendEvidence } from './ReviewEvidence'
+import ReviewProposals from './ReviewProposals'
 import { ErrorState, LoadingState, SourceLink } from './ui'
 import '../review.css'
 
@@ -44,6 +45,8 @@ function errorMessage(error: unknown) {
 
 export default function ReviewDashboard() {
   const [session, setSession] = useState<{ accessKey: string; queue: ReviewSummary[] }>()
+  const [showProposals, setShowProposals] = useState(false)
+  const [manualRevision, setManualRevision] = useState(0)
   const [keyInput, setKeyInput] = useState('')
   const [feedback, setFeedback] = useState('')
   const pending = useRef<AbortController | null>(null)
@@ -52,6 +55,7 @@ export default function ReviewDashboard() {
   const pageTitle = useRef<HTMLHeadingElement>(null)
   const lock = useCallback(() => {
     setSession(undefined)
+    setShowProposals(false)
     setFeedback('')
     setKeyInput('')
   }, [])
@@ -90,9 +94,20 @@ export default function ReviewDashboard() {
         <h1 ref={pageTitle} tabIndex={-1}>Scholarship review</h1>
         <p>Inspect staged evidence before approving a catalogue record.</p>
       </div>
-      {session && <button type="button" className="button-secondary" onClick={lock}>Lock review</button>}
+      {session && <div className="review-header-actions">
+        <button type="button" className="button-secondary" onClick={() => setShowProposals(!showProposals)}>
+          {showProposals ? 'Back to manual review' : 'Review proposals'}
+        </button>
+        <button type="button" className="button-secondary" onClick={lock}>Lock review</button>
+      </div>}
     </header>
-    {session ? <ReviewQueue accessKey={session.accessKey} initialQueue={session.queue} onLock={lock} /> : (
+    {session ? <>
+      <div hidden={showProposals}>
+        <ReviewQueue key={manualRevision} accessKey={session.accessKey} initialQueue={session.queue} onLock={lock} />
+      </div>
+      {showProposals && <ReviewProposals accessKey={session.accessKey} onLock={lock}
+        onRecorded={() => setManualRevision((previous) => previous + 1)} />}
+    </> : (
       <section className="review-unlock" aria-labelledby="review-unlock-heading">
         <h2 id="review-unlock-heading">Unlock local review</h2>
         <p>Enter the access key configured for this local backend.</p>

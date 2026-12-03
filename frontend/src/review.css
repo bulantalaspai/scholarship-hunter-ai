@@ -30,6 +30,7 @@
   color: var(--muted);
 }
 .review-header button { flex-shrink: 0; }
+.review-header-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .review-layout {
   display: grid;
   grid-template-columns: minmax(13rem, 16.75rem) minmax(0, 1fr);
@@ -44,7 +45,7 @@
   box-shadow: var(--shadow);
 }
 .review-queue-header { padding: .95rem 1rem .8rem; }
-.review-queue h2 { margin: 0; font-size: 1rem; font-weight: 750; }
+.review-queue :is(h2, h3) { margin: 0; font-size: 1rem; font-weight: 750; }
 .review-queue-header p,
 .review-queue-empty {
   margin: .15rem 0 0;
@@ -300,6 +301,50 @@
 .review-inline-error { background: var(--danger-pale); color: var(--danger); }
 .review-history summary span { color: var(--muted); margin-inline-start: .25rem; }
 .review-page button:disabled { cursor: not-allowed; }
+
+.review-proposals > header { margin-bottom: 1rem; }
+.review-proposals > header p { max-width: 42rem; color: var(--muted); }
+.review-proposal-draft h3 { margin: 0 0 .8rem; font: 400 1.7rem/1.15 var(--display); }
+.review-proposal-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .75rem;
+  padding-block: .45rem;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.review-proposal-tools a { font-weight: 700; }
+.review-proposal-fields { border-block: 1px solid var(--line); }
+.review-proposal-row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: .1rem .9rem;
+  padding: .75rem .15rem;
+}
+.review-proposal-row + .review-proposal-row { border-top: 1px solid var(--line); }
+.review-proposal-row > details > summary { cursor: pointer; color: var(--ink); }
+.review-proposal-select { margin: .15rem 0 0; font-weight: 700; }
+.review-proposal-blocked { grid-column: 1 / -1; margin: .25rem 0 0 1.75rem; }
+.review-research-list { padding-inline-start: 1rem; margin: .6rem 0; }
+.review-research-list > li { margin-block: .7rem; }
+.review-proposal-evidence { color: var(--ink); font-size: var(--text-small); }
+.review-proposal-evidence p { margin: .45rem 0; }
+.review-proposal-evidence ul { list-style: none; padding: 0; }
+.review-proposal-evidence li { margin-block: .3rem; }
+.review-proposal-evidence blockquote { margin: .45rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.review-proposal-edit { display: grid; gap: .45rem; margin-top: .65rem; }
+.review-proposal-confirm { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.review-proposal-confirm h4 { margin: 0 0 .55rem; }
+.review-proposal-confirm fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.review-proposal-confirm .review-control { max-width: 25rem; }
+.review-selected-list { max-height: 18rem; overflow: auto; }
+
+@media (max-width: 36rem) {
+  .review-proposal-row { grid-template-columns: 1fr; }
+  .review-proposal-row > details, .review-proposal-blocked { margin-inline-start: 1.75rem; }
+}
 
 @media (max-width: 48rem) {
   .review-layout { grid-template-columns: minmax(0, 1fr); }

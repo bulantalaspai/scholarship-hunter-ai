@@ -69,6 +69,46 @@ export interface ReviewDetail extends ReviewSummary {
   }[]
 }
 
+export interface ProposalCitation {
+  source_url: string
+  retrieved_on: string
+  quote: string | null
+}
+
+export interface ResearchProposal {
+  field: string
+  decision: FieldDecision
+  value: ReviewedValue | null
+  rationale: string
+  citations: ProposalCitation[]
+}
+
+export interface FieldProposal extends ResearchProposal {
+  evidence: string[]
+  can_confirm: boolean
+  can_override?: boolean
+  blocked_reason: string | null
+}
+
+export interface DraftProposals {
+  draft_id: string
+  name: string
+  fields: FieldProposal[]
+  research: ResearchProposal[]
+}
+
+export interface ReviewProposals {
+  revision: string | null
+  drafts: DraftProposals[]
+}
+
+export interface ProposalSelection {
+  draft_id: string
+  field: string
+  decision: FieldDecision
+  rationale: string
+}
+
 export class ReviewRequestError extends Error {
   readonly status: number
 
@@ -109,6 +149,39 @@ function detail(value: unknown): value is ReviewDetail {
 }
 
 const queueUrl = '/api/review/drafts'
+const proposalsUrl = '/api/review/proposals'
+
+function stringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function citation(value: unknown): value is ProposalCitation {
+  return object(value) && typeof value.source_url === 'string' &&
+    typeof value.retrieved_on === 'string' && (value.quote === null || typeof value.quote === 'string')
+}
+
+function researchProposal(value: unknown): value is ResearchProposal {
+  return object(value) && typeof value.field === 'string' &&
+    ['accepted', 'rejected', 'unresolved'].includes(String(value.decision)) &&
+    (value.value === null || typeof value.value === 'string' || typeof value.value === 'number' || stringList(value.value)) &&
+    typeof value.rationale === 'string' && Array.isArray(value.citations) && value.citations.every(citation)
+}
+
+function fieldProposal(value: unknown): value is FieldProposal {
+  if (!researchProposal(value) || !object(value)) return false
+  return stringList(value.evidence) && typeof value.can_confirm === 'boolean' &&
+    (value.can_override === undefined || typeof value.can_override === 'boolean') &&
+    (value.blocked_reason === null || typeof value.blocked_reason === 'string')
+}
+
+function proposals(value: unknown): value is ReviewProposals {
+  return object(value) && (value.revision === null || typeof value.revision === 'string') &&
+    Array.isArray(value.drafts) && value.drafts.every((draft: unknown) =>
+      object(draft) && typeof draft.draft_id === 'string' && typeof draft.name === 'string' &&
+      Array.isArray(draft.fields) && draft.fields.every(fieldProposal) &&
+      Array.isArray(draft.research) && draft.research.every(researchProposal),
+    )
+}
 
 async function reviewRequest<T>(
   path: string,
@@ -169,6 +242,24 @@ export function submitReview(
   signal: AbortSignal,
 ) {
   return reviewRequest(queueUrl + '/' + id + '/' + action, key, signal, detail, body)
+}
+
+export function loadReviewProposals(key: string, signal: AbortSignal) {
+  return reviewRequest(proposalsUrl, key, signal, proposals)
+}
+
+export function confirmReviewProposals(
+  revision: string,
+  reviewer: string,
+  items: ProposalSelection[],
+  key: string,
+  signal: AbortSignal,
+) {
+  return reviewRequest(proposalsUrl + '/confirm', key, signal,
+    (data): data is { recorded: number } => object(data) &&
+      typeof data.recorded === 'number' && Number.isSafeInteger(data.recorded) && data.recorded > 0,
+    { revision, reviewer, confirm: true, items },
+  )
 }
 
 export type FieldKind = 'text' | 'list' | 'number' | 'date' | 'degree' | 'funding'

@@ -4,11 +4,11 @@ import json
 import re
 import sqlite3
 from collections.abc import Collection, Sequence
+from contextlib import closing
 from datetime import date
 from pathlib import Path
-from typing import Literal
 
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from backend.app.official_pages import PublicPageError
 from backend.app.programme_resolution import normalize_name
@@ -17,10 +17,15 @@ from backend.collection import review
 from backend.collection.extraction import DraftFields, ExtractionDraft
 from backend.collection.field_evidence import explicit_deadline, supports
 from backend.collection.funding_evidence import funding_conflicts
+from backend.collection.proposals import (
+    BatchConfirmation,
+    Decision,
+    FieldProposal,
+    ProposalDocument,
+    ReviewValue,
+)
 from backend.collection.sources import get_source
 
-Decision = Literal["accepted", "rejected", "unresolved"]
-ReviewValue = str | list[str] | int | float
 REQUIRED_FIELDS = (
     "scholarship_name",
     "university_or_provider",
@@ -42,6 +47,13 @@ _FUNDING_FIELDS = {
     "funding_type",
     "living_stipend",
     "tuition_coverage",
+}
+MCCALL_SOURCE = (
+    "https://www.mcgill.ca/gradapplicants/funding/external/mccall-macbain-scholarship"
+)
+_DISPUTED_STIPEND_SOURCES = {
+    MCCALL_SOURCE,
+    "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
 }
 _ASSESSMENT_FIELD = {
     "minimum_gpa": "gpa_requirement",
@@ -124,9 +136,13 @@ def _blocked(
     comparison = json.loads(row["comparison"])
     blocked = set(supplemental) | set(draft.ambiguous_fields)
     blocked.update(item["field"] for item in comparison["conflicts"])
-    if "funding_amount" in blocked or any(
-        item.status != "distinct_cycles"
-        for item in funding_conflicts(draft.funding_observations)
+    if (
+        draft.official_source_url in _DISPUTED_STIPEND_SOURCES
+        or "funding_amount" in blocked
+        or any(
+            item.status != "distinct_cycles"
+            for item in funding_conflicts(draft.funding_observations)
+        )
     ):
         blocked.update({"funding_amount", "living_stipend"})
     if "gpa_requirement" in blocked:
@@ -259,6 +275,79 @@ def _verified_value(
     return value
 
 
+def _field_review_draft(row: sqlite3.Row) -> ExtractionDraft:
+    if (
+        row["state"] not in {"pending_review", "needs_more_evidence"}
+        or row["published_id"] is not None
+    ):
+        raise ValueError("Field decisions are locked after a final draft decision")
+    draft = ExtractionDraft.model_validate_json(row["draft"])
+    draft.validate_source(row["source_text"])
+    return draft
+
+
+def _field_value(
+    row: sqlite3.Row,
+    draft: ExtractionDraft,
+    field: str,
+    decision: Decision,
+    value: ReviewValue | None,
+    evidence: Sequence[str],
+    blocked_fields: Collection[str] = (),
+) -> ReviewValue | None:
+    if field not in REVIEW_FIELDS:
+        raise ValueError("Unknown review field")
+    if decision not in {"accepted", "rejected", "unresolved"}:
+        raise ValueError("Unknown field decision")
+    if decision != "accepted":
+        if value is not None or evidence:
+            raise ValueError(
+                "Only accepted fields carry a reviewed value and supporting spans"
+            )
+        return None
+    if value is None:
+        raise ValueError("An accepted field requires a reviewed value")
+    if field in _blocked(row, draft, blocked_fields):
+        raise ValueError("Conflicting evidence must remain unresolved or rejected")
+    return _verified_value(field, value, evidence, row["source_text"])
+
+
+def _insert_field(
+    db: sqlite3.Connection,
+    draft_id: str,
+    field: str,
+    decision: Decision,
+    reviewer: str,
+    rationale: str,
+    value: ReviewValue | None,
+    evidence: Sequence[str],
+) -> dict:
+    entry = {
+        "field": field,
+        "decision": decision,
+        "value": value,
+        "evidence": list(evidence),
+        "reviewer": reviewer.strip(),
+        "rationale": rationale.strip(),
+        "decided_at": review._now(),
+    }
+    db.execute(
+        "INSERT INTO field_decisions(draft_id,field,decision,value,evidence,"
+        "reviewer,rationale,decided_at) VALUES(?,?,?,?,?,?,?,?)",
+        (
+            draft_id,
+            field,
+            decision,
+            json.dumps(value, ensure_ascii=False) if value is not None else None,
+            json.dumps(list(evidence), ensure_ascii=False),
+            entry["reviewer"],
+            entry["rationale"],
+            entry["decided_at"],
+        ),
+    )
+    return entry
+
+
 def save_field(
     staging_path: Path,
     draft_id: str,
@@ -272,53 +361,153 @@ def save_field(
     blocked_fields: Collection[str] = (),
 ) -> dict:
     review._check_reviewer(reviewer, rationale)
-    if field not in REVIEW_FIELDS:
-        raise ValueError("Unknown review field")
-    if decision not in {"accepted", "rejected", "unresolved"}:
-        raise ValueError("Unknown field decision")
-    if decision != "accepted" and (value is not None or evidence):
-        raise ValueError(
-            "Only accepted fields carry a reviewed value and supporting spans"
-        )
-    if decision == "accepted" and value is None:
-        raise ValueError("An accepted field requires a reviewed value")
     with review._queue(staging_path) as db:
         row = review._row(db, draft_id)
-        if row["state"] not in {"pending_review", "needs_more_evidence"}:
-            raise ValueError("Field decisions are locked after a final draft decision")
-        draft = ExtractionDraft.model_validate_json(row["draft"])
-        draft.validate_source(row["source_text"])
-        if value is not None:
-            if field in _blocked(row, draft, blocked_fields):
-                raise ValueError(
-                    "Conflicting evidence must remain unresolved or rejected"
-                )
-            value = _verified_value(field, value, evidence, row["source_text"])
-        entry = {
-            "field": field,
-            "decision": decision,
-            "value": value,
-            "evidence": list(evidence),
-            "reviewer": reviewer.strip(),
-            "rationale": rationale.strip(),
-            "decided_at": review._now(),
-        }
-        _ensure_tables(db)
-        db.execute(
-            "INSERT INTO field_decisions(draft_id,field,decision,value,evidence,"
-            "reviewer,rationale,decided_at) VALUES(?,?,?,?,?,?,?,?)",
-            (
-                draft_id,
-                field,
-                decision,
-                json.dumps(value, ensure_ascii=False) if value is not None else None,
-                json.dumps(list(evidence), ensure_ascii=False),
-                entry["reviewer"],
-                entry["rationale"],
-                entry["decided_at"],
-            ),
+        value = _field_value(
+            row,
+            _field_review_draft(row),
+            field,
+            decision,
+            value,
+            evidence,
+            blocked_fields,
         )
-        return entry
+        _ensure_tables(db)
+        return _insert_field(
+            db, draft_id, field, decision, reviewer, rationale, value, evidence
+        )
+
+
+def _recorded_fields(db: sqlite3.Connection, draft_id: str) -> set[str]:
+    if not _table_exists(db, "field_decisions"):
+        return set()
+    return {
+        row["field"]
+        for row in db.execute(
+            "SELECT DISTINCT field FROM field_decisions WHERE draft_id=?", (draft_id,)
+        )
+    }
+
+
+def _proposal_value(
+    row: sqlite3.Row,
+    draft: ExtractionDraft,
+    proposal: FieldProposal,
+    decision: Decision,
+    recorded: set[str],
+) -> ReviewValue | None:
+    if proposal.field in recorded:
+        raise ValueError("A reviewer has already recorded a decision for this field")
+    if decision != "accepted":
+        return _field_value(row, draft, proposal.field, decision, None, ())
+    if proposal.decision != "accepted":
+        raise ValueError("Acceptance requires a supported staged source proposal")
+    staged_spans = {
+        citation.quote
+        for citation in proposal.citations
+        if citation.source_url == draft.official_source_url
+        and citation.retrieved_on == draft.retrieved_on
+    }
+    if set(proposal.evidence) - staged_spans:
+        raise ValueError("Acceptance must cite this draft's staged source and date")
+    try:
+        get_source(draft.official_source_url)
+    except PublicPageError:
+        raise ValueError("The staged official source is no longer registered") from None
+    return _field_value(
+        row, draft, proposal.field, decision, proposal.value, proposal.evidence
+    )
+
+
+def inspect_proposals(staging_path: Path, proposals: ProposalDocument) -> list[dict]:
+    """Present the local proposals beside the current read-only field status."""
+    results = []
+    with closing(sqlite3.connect(staging_path.as_uri() + "?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("BEGIN")
+        for proposed in proposals.drafts:
+            entry = proposed.model_dump(mode="json")
+            row = review._row(db, proposed.draft_id)
+            recorded = _recorded_fields(db, proposed.draft_id)
+            for field in entry["fields"]:
+                field["can_confirm"] = False
+                field["can_override"] = False
+                field["blocked_reason"] = None
+            try:
+                draft = _field_review_draft(row)
+            except ValueError:
+                for field in entry["fields"]:
+                    field["blocked_reason"] = "The draft cannot be edited"
+            else:
+                blocked_fields = _blocked(row, draft, ())
+                for field, proposal in zip(
+                    entry["fields"], proposed.fields, strict=True
+                ):
+                    name = proposal.field
+                    field["can_override"] = (
+                        name in REVIEW_FIELDS and name not in recorded
+                    )
+                    try:
+                        field["value"] = _proposal_value(
+                            row, draft, proposal, proposal.decision, recorded
+                        )
+                    except ValueError as error:
+                        field["blocked_reason"] = (
+                            "The proposed value did not pass review validation"
+                            if isinstance(error, ValidationError)
+                            else str(error)
+                        )
+                    else:
+                        field["can_confirm"] = True
+                        if name in blocked_fields:
+                            field["blocked_reason"] = (
+                                "Conflicting evidence must remain unresolved "
+                                "or rejected"
+                            )
+            results.append(entry)
+    return results
+
+
+def confirm_proposals(
+    staging_path: Path, document: ProposalDocument, confirmation: BatchConfirmation
+) -> int:
+    """Revalidate the selected proposals and record all field decisions atomically."""
+    indexed = {
+        (draft.draft_id, field.field): field
+        for draft in document.drafts
+        for field in draft.fields
+    }
+    with review._queue(staging_path) as db:
+        rows = {}
+        validated = []
+        for item in confirmation.items:
+            proposal = indexed.get((item.draft_id, item.field))
+            if proposal is None:
+                raise ValueError("A selected field is not in the current proposal file")
+            if item.draft_id not in rows:
+                row = review._row(db, item.draft_id)
+                rows[item.draft_id] = (
+                    row,
+                    _field_review_draft(row),
+                    _recorded_fields(db, item.draft_id),
+                )
+            row, draft, recorded = rows[item.draft_id]
+            value = _proposal_value(row, draft, proposal, item.decision, recorded)
+            evidence = proposal.evidence if item.decision == "accepted" else ()
+            validated.append((item, value, evidence))
+        _ensure_tables(db)
+        for item, value, evidence in validated:
+            _insert_field(
+                db,
+                item.draft_id,
+                item.field,
+                item.decision,
+                confirmation.reviewer,
+                item.rationale,
+                value,
+                evidence,
+            )
+    return len(validated)
 
 
 def _approved_material(
