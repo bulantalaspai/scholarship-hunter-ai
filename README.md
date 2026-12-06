@@ -1,36 +1,44 @@
 # Scholarship Hunter AI
 
-A course project for students from Kazakhstan seeking fully funded master's
-scholarships abroad. See [PROPOSAL.md](PROPOSAL.md) for the planned application.
+A Narxoz University final project by Talaspay Bulan, Sayat Nuradil and Tursbekov
+Darkhan. It helps students from Kazakhstan find fully funded master's
+scholarships abroad and check whether they are eligible. Everything runs on your
+own computer.
 
-## Current scope: Phase 6B
+Project documents:
 
-The React/TypeScript application now supports scholarship discovery, details,
-student profiles, eligibility results, and grouped matches. The original
-connection check and health endpoint are preserved. The FastAPI/Pydantic v2 backend provides a local SQLite scholarship
-catalogue through SQLAlchemy 2.0, an explicit curated-JSON importer, and read-only
-search/detail endpoints. Phase 3 adds stateless, deterministic eligibility
-checks and grouped profile matching. The catalogue now contains **22 real,
-source-backed scholarship records** (20 additions and two preserved originals):
-16 full-award schemes and six partial-award schemes. It is not a list of guaranteed
-or currently open opportunities. All 22 still need further applicant-specific
-eligibility verification.
+- [PLAN.md](PLAN.md) and [PROPOSAL.md](PROPOSAL.md): the plan, written before the code
+- [DECISIONS.md](DECISIONS.md): the main design decisions and where the agents got things wrong
+- [REFLECTION.md](REFLECTION.md): the team's reflection
+- [CLAUDE.md](CLAUDE.md): instructions for coding agents
+- [agent-logs/](agent-logs/): excerpts from key agent sessions
 
-An optional, model-directed local Ollama agent now selects candidates through
-four validated tools. Existing catalogue, eligibility, ranking and health APIs
-work independently of Ollama. Applicant accounts remain outside the scope.
-Phase 6B adds synthetic evaluation data, reproducible baseline and real-model
-experiments, and deterministic candidates when a model run has no validated
-selection. Measured results and annotation limits are documented in
-[the evaluation report](evaluation/EVALUATION_REPORT.md).
-No database server, paid API, cloud account,
-credentials, or personal student data is required. All application data stays
-in a local SQLite file. Development servers bind to `127.0.0.1` only.
+## What it does
 
-The optional local review dashboard supports field-level decisions on staged
-collection drafts and separate approval and publication steps. See the
-[human review workflow](docs/HUMAN_REVIEW_WORKFLOW.md) to enable it with a
-private access key.
+- **Discover scholarships.** Search and filter a catalogue of **22 real,
+  source-backed master's scholarships**: 16 full awards and 6 partial awards
+  from Erasmus Mundus, DAAD, Stipendium Hungaricum, MEXT, KAIST and GIST. Every
+  record links to its official source and shows when it was last checked.
+- **Check eligibility.** Enter a student profile: degree, field, GPA, IELTS,
+  nationality, start year and funding needs. A deterministic rule engine labels
+  each scholarship `eligible`, `ineligible` or `needs_verification` and explains
+  every requirement. Missing evidence is never treated as a pass.
+- **Get AI recommendations.** An optional local agent uses Qwen through Ollama
+  and four tools: search, fetch official page, check eligibility and rank. It
+  picks and explains a shortlist. Its eligibility verdicts always come from the
+  rule engine. If the model is unavailable, the rest of the app still works.
+- **Review new scholarships.** A collection pipeline stages new scholarships
+  from official pages as drafts. A local review dashboard lets a person accept
+  fields and approve and publish drafts. See the
+  [human review workflow](docs/HUMAN_REVIEW_WORKFLOW.md).
+
+The catalogue is not a list of guaranteed or currently open opportunities, and
+every result still needs the applicant to verify it. The app needs no database
+server, paid API, cloud account or real student data. Data stays in a local
+SQLite file, and the servers listen only on `127.0.0.1`. The AI feature is
+evaluated in [evaluation/EVALUATION_REPORT.md](evaluation/EVALUATION_REPORT.md).
+**Every label used in that evaluation is AI-produced; none were made or checked
+by people.**
 
 ## Local setup (Windows PowerShell)
 
@@ -67,21 +75,23 @@ opening a browser, run `& '.\Start Scholarship Hunter AI.bat' --no-browser`.
 
 ### Dependency setup and manual startup
 
-Use the existing root `.venv` with Python **3.14.2**, Node.js **24.19.0**, and
-npm **11.17.0**. Commands use `npm.cmd` to avoid PowerShell's `npm.ps1` execution
-policy restriction; no execution policy change or virtual environment activation
-is required.
+The project was tested with Python **3.14.2**, Node.js **24.19.0** and npm
+**11.17.0**. Commands use `npm.cmd` to avoid PowerShell's `npm.ps1` execution
+policy restriction, so you don't need to change the execution policy or
+activate the virtual environment.
 
-From the repository root, install dependencies:
+From the repository root, create the root virtual environment once:
+
+```powershell
+py -3.14 -m venv .venv
+```
+
+If `.venv` already exists with Python 3.14, reuse it. Then install dependencies:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
 npm.cmd --prefix frontend ci
 ```
-
-For a fresh checkout without `.venv`, create it once with
-`py -3.14 -m venv .venv` before installing dependencies. Do not recreate an
-existing compatible environment.
 
 Start the backend in one terminal from the repository root:
 
@@ -503,9 +513,15 @@ rules require further design before those conditions can be automated safely.
 
 ## Local AI agent
 
-Run the existing **Ollama 0.40.16** service on **127.0.0.1:11434** with the
-already-installed **qwen3:4b-instruct** model. No SDK, model download, cloud
-inference or new dependency is needed. Check availability locally:
+Run **Ollama** on **127.0.0.1:11434** with the **qwen3:4b-instruct** model. The
+project was tested with Ollama 0.40.16 to 0.40.21. Download the model once:
+
+```powershell
+ollama pull qwen3:4b-instruct
+```
+
+The app never downloads models itself and needs no SDK or cloud inference. Check
+that Ollama is available:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:11434/api/version
@@ -770,18 +786,74 @@ npm.cmd --prefix frontend run preview
 Open **http://127.0.0.1:4173**. This preview also proxies `/api` locally; it is
 not a production server.
 
+## Libraries and data sources
+
+### Libraries
+
+Exact versions are pinned in
+[backend/requirements.txt](backend/requirements.txt),
+[backend/requirements-dev.txt](backend/requirements-dev.txt) and
+[frontend/package-lock.json](frontend/package-lock.json).
+
+| Area | Library | Used for |
+| --- | --- | --- |
+| Backend | FastAPI 0.162, Uvicorn 0.54 | HTTP API and server |
+| Backend | Pydantic 2.14 | Request, response and model-output validation |
+| Backend | SQLAlchemy 2.0, SQLite (Python standard library) | Local scholarship database |
+| Backend tests | pytest 9.2, httpx2 2.16 | Tests and FastAPI's test client |
+| Backend quality | Ruff 0.17 | Linting and formatting |
+| Frontend | React 19.3, TypeScript 6.0, Vite 8.3 | User interface and build |
+| Frontend tests | Vitest 5.1, Testing Library, jsdom | Component tests |
+| Frontend tests | Playwright 1.65 (Chromium) | End-to-end browser tests |
+| Frontend quality | ESLint 10 with typescript-eslint | Linting |
+| AI model | Ollama with `qwen3:4b-instruct` | Local inference through Ollama's HTTP API. The app uses no SDK or cloud service. |
+
+### Data sources
+
+- **Scholarship catalogue.** 22 records in
+  [backend/data/curated_scholarships.json](backend/data/curated_scholarships.json),
+  checked against official pages on 11–12 November 2026. They come from
+  programme, university and government sites only, never aggregators: Erasmus
+  Mundus consortia, DAAD, Tempus Public Foundation (Stipendium Hungaricum), the
+  MEXT Kazakhstan embassy route, KAIST and GIST. Each record's sources and
+  evidence are listed in [backend/data/SOURCES.md](backend/data/SOURCES.md) and
+  [backend/data/catalogue_evidence.json](backend/data/catalogue_evidence.json).
+- **Collection sources.** New candidate scholarships are collected only from the
+  approved official sources in
+  [backend/collection/sources.json](backend/collection/sources.json). They stay
+  drafts until a person approves them.
+- **Evaluation data.** All of it is synthetic and AI-labelled:
+  [evaluation/data/](evaluation/data/README.md) has 20 synthetic student
+  profiles, eligibility cases, relevance judgments and short official-source
+  excerpts. [evaluation/ai_judge/](evaluation/ai_judge/README.md) has the
+  AI-judge labels. **All evaluation labels were produced by AI models, not by
+  people.**
+- **No personal data.** The app and tests use no real student records.
+  Fictional test records live only under `backend/tests/fixtures/`.
+
 ## Repository layout
 
 ```text
-backend/app/             FastAPI application and response models
-backend/tests/           pytest API tests
+backend/app/             FastAPI application, eligibility engine and AI agent
+backend/collection/      Official-source collection pipeline and review logic
+backend/evaluation/      Evaluation runner and scorer
+backend/tests/           pytest tests
 backend/tests/fixtures/  Explicitly fictional demo data for tests only
 backend/data/            Reviewed source JSON and provenance; local ignored database
 frontend/src/            React UI, API client, and component tests
 frontend/e2e/            Playwright integration tests
-PROPOSAL.md              Academic proposal
+evaluation/              Evaluation data, AI-judge labels, results and report
+docs/                    Phase reports and workflow guides
+scripts/                 Windows launcher helpers
+agent-logs/              Excerpts from key coding-agent sessions
+PROPOSAL.md, PLAN.md     The project plan
+DECISIONS.md             Design decisions
+REFLECTION.md            Team reflection
+CLAUDE.md                Instructions for coding agents
 pyproject.toml           pytest and Ruff configuration
 ```
+
+The project is released under the [MIT License](LICENSE).
 
 Local `.vscode/`, `.venv/`, SQLite files, dependencies, build output, and test artifacts are
 ignored by Git. Frontend dependency versions are recorded in `package-lock.json`;
