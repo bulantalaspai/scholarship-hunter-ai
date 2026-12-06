@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import {
   checkEligibility,
   getMatches,
@@ -11,6 +11,7 @@ import type { FundingType, ScholarshipPage, StudentProfile } from './types'
 import { calendarDate, fundingLabels, statusLabels } from './display'
 import {
   Assessment,
+  DeadlineValue,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -267,7 +268,7 @@ export function ScholarshipDetails({ id }: { id: number }) {
       </div>
     )
   const item = resource.data
-  const facts: [string, string | null][] = [
+  const facts: [string, ReactNode][] = [
     ['Destination', item.destination_country?.join(', ') ?? null],
     ['Awarded degree', item.degree_level],
     ['Study fields', item.eligible_study_fields?.join(', ') ?? null],
@@ -287,9 +288,9 @@ export function ScholarshipDetails({ id }: { id: number }) {
     ['Application cycle', item.application_cycle],
     [
       'Application deadline',
-      item.application_deadline
-        ? calendarDate(item.application_deadline)
-        : null,
+      item.application_deadline ? (
+        <DeadlineValue deadline={item.application_deadline} />
+      ) : null,
     ],
   ]
   return (
