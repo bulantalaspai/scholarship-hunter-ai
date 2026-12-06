@@ -50,3 +50,26 @@
   supervision?
 - How did we check the agent's work: tests, reviews, manual runs?
 - What would you tell next year's students about working with coding agents?
+
+### Codex compared with Claude Code
+
+*We used Codex from 10 to 29 November and Claude Code from 3 December (see
+DECISIONS.md, D7).*
+
+- What made us switch, and was it the right call?
+- Where did each tool do better or worse? Consider following instructions,
+  asking before acting, honesty about results, test discipline, and code and
+  writing quality.
+- How did each handle long tasks, interruptions and losing context: usage
+  limits, resumed threads, summaries?
+- Did instructions work differently? Codex used a global instructions file plus
+  long task prompts; Claude Code used a CLAUDE.md in the repository.
+
+### Paid or free tools
+
+- Which tools and plans were paid and which were free, and who paid?
+- The app itself uses only free, local AI (Ollama and Qwen). How did that
+  choice limit the product, given that a small model is weaker than a paid
+  cloud model?
+- Was paying for coding agents worth it for a course project? What would we
+  choose with no budget?
