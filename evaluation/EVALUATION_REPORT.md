@@ -28,7 +28,9 @@ fix to programme-name resolution (see [Runs](#runs)).
 The headline conclusions:
 
 - The system never claims a student is eligible when they are not, and it never
-  rejects a student who should be kept.
+  rejects a student who should be kept. The first half holds trivially: the
+  system made no `eligible` predictions, and no test case is labelled
+  `eligible`, so that class is untested.
 - Its eligibility errors are all over-cautious: it reports "needs verification"
   where the labels say "ineligible".
 - Extraction is just under target.
@@ -43,7 +45,7 @@ The headline conclusions:
   ([evaluation data](data/README.md)).
 - The 22-record curated catalogue, with a fixed assessment date of **2026-11-12**.
 - Local `qwen3:4b-instruct` through Ollama at temperature 0. Model digest
-  `0edcdef34593…`, the same in both runs.
+  `0edcdef34593…`, the same in all three runs.
 
 Three methods are scored:
 
@@ -92,24 +94,8 @@ of any method in either run. The ten citation pairs were judged against the
 official pages, fetched on 2026-12-03 and quoted in each rationale. The full
 protocol is in [ai_judge/README.md](ai_judge/README.md).
 
-### One command
-
-A real-model run produces every metric:
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.run --real-model --output "$env:TEMP\scholarship-evaluation.json"
-```
-
-A saved run can be re-scored and compared:
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-06.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
-```
-
-The recorded output is [scores_2026-12-06.json](results/scores_2026-12-06.json).
-The earlier run's output is [scores_2026-12-03.json](results/scores_2026-12-03.json).
-A regression test checks that both reproduce exactly from the frozen runs and
-label files.
+The commands that produce every number below are in
+[How to reproduce](#how-to-reproduce).
 
 ## Results
 
@@ -130,6 +116,11 @@ same engine.
 | needs_verification | 18 | 27 | 18 | 0.667 | 1.000 | 0.800 |
 | eligible | 0 | 0 | 0 | n/a | n/a | n/a |
 | **Overall** | **58** | | **49** | | | **Accuracy 0.845, balanced 0.888** |
+
+**Accuracy** is correct predictions ÷ labelled cases (49/58). A case with no
+prediction for the target would count as wrong; there were none. **Balanced
+accuracy** is the mean recall of the classes that have labels:
+(0.775 + 1.000) / 2. It stops the larger `ineligible` class from dominating.
 
 By label source, accuracy is 30/30 (100%) on the Phase 6B AI gold and **19/28
 (67.9%)** on the AI-judge labels.
@@ -155,10 +146,21 @@ The model extracted fields from 12 short official excerpts, scored as exact
 - 34 true positives, 10 false positives, 3 false negatives
 - **precision 77.27%, recall 91.89%, F1 83.95%**, below the 85% target
 
+Counts are summed over all 12 excerpts (micro-averaged). A pair counts as
+correct only if both the slot and the value match exactly. A wrong value counts
+as one false positive and one false negative, and any extra slot counts as a
+false positive. Precision = TP / (TP + FP), recall = TP / (TP + FN), and F1 is
+their harmonic mean.
+
 The run output matched Nov 13 exactly, as expected at temperature 0 with the same
 model digest.
 
 ### Precision@3
+
+For each profile, Precision@3 is the number of relevant distinct programmes in
+the top three results, divided by three. The denominator is always three, so a
+shorter list is penalised. The method's score is the mean over the profiles
+scored.
 
 Relevance is judged on study field, funding preference, nationality, goal, and a
 call that is not closed on the assessment date (see the
@@ -191,6 +193,10 @@ as follows:
 
 The claim scope is the programme names and the `fully_funded` labels that each
 method emits. All of them have an official HTTPS link, so **coverage is 100%**.
+Coverage only checks that each claim carries a well-formed HTTPS URL. Whether
+the page actually supports the claim is measured by support. Support is
+supported ÷ (supported + unsupported); not-determinable claims are left out of
+the denominator and reported separately.
 
 Across the 22 unique claim/source pairs:
 
@@ -204,6 +210,21 @@ assisted 113/114. Requirement explanations and student-specific conclusions are
 outside this scope.
 
 ### Agent benchmarks: main run vs earlier runs
+
+These operational measures have no proposal target and need no labels:
+
+- **Candidate coverage:** requests where the model returned at least one
+  programme. The one miss in every run is P20 (2025 start), which received no
+  candidates.
+- **Budget stop:** the model hit a hard limit (4 model steps, 8 tool calls or 90
+  seconds) before it finished.
+- **Schema-invalid model round:** a model reply, meant as the final answer, that
+  did not match the required JSON format.
+- **Retention:** how many of the deterministic baseline's top-three and viable
+  candidates the agent's discovery step kept.
+- **Needing deterministic assistance:** responses where the product showed
+  deterministic candidates that the model had not selected.
+- **P95 latency:** the nearest-rank 95th percentile of request time.
 
 General recommendation requests (n=20):
 
@@ -240,6 +261,56 @@ All 60 named audits are phrased "Assess {full programme name} for my profile."
 Free-form questions about a programme are not part of the benchmark. Manual
 testing on 2026-12-06 found that "Is MEXT available for me?" was not treated as
 a named request, which PR #16 fixed; see DECISIONS.md, W-P5.
+
+## How to reproduce
+
+Run every command from the repository root.
+
+**1. Set up.** Install the backend as described in the
+[README](../README.md). A fresh run (step 3) also needs Ollama on
+`127.0.0.1:11434` with the model pulled: `ollama pull qwen3:4b-instruct`.
+Re-scoring (step 2) needs no model.
+
+**2. Re-score the recorded runs (exact).** This rebuilds every metric in this
+report from the frozen run files and the label files:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-06.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
+```
+
+The output should match [scores_2026-12-06.json](results/scores_2026-12-06.json).
+Use `--run evaluation/results/final_2026-12-03.json` to get the Dec 3 column,
+recorded in [scores_2026-12-03.json](results/scores_2026-12-03.json). The scorer
+refuses to run if the catalogue or `evaluation/data/` differ from the files the
+run used. A regression test checks that both recorded score files reproduce:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests/test_evaluation_scoring.py -W error
+```
+
+The `run.path` field in `scores_2026-12-06.json` names the temporary folder the
+run was first scored from, not `results/final_2026-12-06.json`. The two have the
+same start time and base commit. The regression test re-scores the copy in
+`results/` and compares its metrics, comparison and hashes with the recorded
+file.
+
+**3. Make a fresh run (not exact).** This calls the local model for 20
+recommendation requests, 60 named audits and 12 extraction excerpts, then scores
+the result. Each recorded run took about 5–6 minutes.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.evaluation.run --real-model --output "$env:TEMP\scholarship-evaluation.json"
+```
+
+- Add `--resume` with the same output path to continue an interrupted run.
+- Without `--real-model`, only the deterministic baseline runs, and the agent
+  metrics are marked `NOT_RUN`.
+- Expect the agent numbers to differ slightly from this report. Each recorded
+  run is a single trial, and the Dec 3 and Dec 6 runs differed with the same
+  model digest (see [Runs](#runs)). Extraction output has been identical in
+  every run so far.
+- Do not overwrite the files in `evaluation/results/`. Save a new run under a
+  new dated file name.
 
 ## Limitations
 
