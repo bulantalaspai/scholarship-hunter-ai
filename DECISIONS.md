@@ -184,7 +184,9 @@ product feature and was kept.
   may correlate with the Phase 6B annotator and with the catalogue text the
   system reads.
 - Results depend on labelling conventions. Eligibility accuracy is 84.5% under
-  the judge's start-year convention and would be 100% under the system's.
+  the judge's conventions for start years (7 cases) and prior qualifications
+  (2 cases). It would be 100% if those nine cases followed the system's
+  convention and were labelled `needs_verification`.
 
 ## D7. Switching from Codex to Claude Code
 
