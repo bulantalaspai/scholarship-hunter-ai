@@ -11,6 +11,20 @@ export const fundingLabels: Record<FundingType, string> = {
   unknown: 'Funding unconfirmed',
 }
 
+export const DEADLINE_PASSED_LABEL =
+  'Deadline passed — check the official source for the next cycle'
+
+/**
+ * Mirrors the backend eligibility engine (backend/app/eligibility.py): a
+ * deadline strictly before today's UTC date has passed. A deadline of today
+ * has not, and a missing or malformed deadline is never reported as passed.
+ */
+export function deadlinePassed(deadline: string | null, now = new Date()) {
+  if (!deadline || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return false
+  if (calendarDate(deadline) === 'Not confirmed') return false
+  return deadline < now.toISOString().slice(0, 10)
+}
+
 export function calendarDate(value: string | null) {
   if (!value) return 'Not confirmed'
   const date = new Date(`${value}T00:00:00Z`)

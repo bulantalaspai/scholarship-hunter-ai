@@ -3,8 +3,26 @@ import type {
   EligibilityStatus,
   Scholarship,
 } from '../types'
-import { calendarDate, fundingLabels, statusLabels } from '../display'
+import {
+  DEADLINE_PASSED_LABEL,
+  calendarDate,
+  deadlinePassed,
+  fundingLabels,
+  statusLabels,
+} from '../display'
 import ProgrammeFacts from './ProgrammeFacts'
+
+/** A known deadline, with a clear label when the published call has closed. */
+export function DeadlineValue({ deadline }: { deadline: string }) {
+  return (
+    <>
+      <time dateTime={deadline}>{calendarDate(deadline)}</time>
+      {deadlinePassed(deadline) && (
+        <span className="deadline-passed">{DEADLINE_PASSED_LABEL}</span>
+      )}
+    </>
+  )
+}
 
 export function StatusBadge({ status }: { status: EligibilityStatus }) {
   return (
@@ -119,9 +137,7 @@ export function ScholarshipCard({ scholarship }: { scholarship: Scholarship }) {
             <dt>Deadline</dt>
             <dd>
               {scholarship.application_deadline ? (
-                <time dateTime={scholarship.application_deadline}>
-                  {calendarDate(scholarship.application_deadline)}
-                </time>
+                <DeadlineValue deadline={scholarship.application_deadline} />
               ) : (
                 calendarDate(null)
               )}

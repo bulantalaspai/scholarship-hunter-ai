@@ -332,6 +332,17 @@
 .funding-breakdown p,
 .detail-panel .preserve-lines { font-size: .94rem; }
 .unknown-value { color: #76591f; }
+.deadline-passed {
+  display: block;
+  width: fit-content;
+  margin-top: .3rem;
+  padding: .15rem .5rem;
+  border-radius: 4px;
+  background: var(--warning-pale);
+  color: var(--warning);
+  font-size: .8rem;
+  font-weight: 600;
+}
 
 .funding-breakdown {
   display: grid;
