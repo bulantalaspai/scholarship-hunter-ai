@@ -11,8 +11,7 @@ in [CLAUDE.md](../CLAUDE.md).
 | 1 | [Phase 5: building the local Qwen agent](01-codex-phase5-local-ai-agent.md) | Codex, `gpt-6.1-sol` | 2026-11-12 | D1, D2, D3 |
 | 2 | [Phases 6B–6C: evaluating the agent and fixing what failed](02-codex-phase6b-6c-evaluation-and-reliability.md) | Codex, `gpt-6.1-sol` | 2026-11-12 to 13 | D3, W-P1, W-P2, W-C3 |
 | 3 | [Replacing human review with AI-judge evaluation, and the v1.0 audit](03-claude-code-ai-judge-evaluation-and-v1-audit.md) | Claude Code, Claude Opus 5.5 | 2026-12-03 | D6, D7, W-C6, W-C7 |
-| 4 | *Reserved for Sayat Nuradil: one session from your own work* | | | |
-| 5 | [Reviewing the evaluation and fixing the report](05-darkhan-evaluation-review.md) (Tursbekov Darkhan) | Claude Code, Claude Opus 5.5 | 2026-12-06 | D6 |
+
 
 The folder holds at most five sessions.
 
