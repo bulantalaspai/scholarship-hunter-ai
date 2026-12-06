@@ -27,7 +27,7 @@ I gave almost all code writing to the agents. From 10 to 29 November I used Code
 - The shortlist ignored the country in the request, so SMACCs appeared for Germany and Japan requests. I found it by testing the app myself on 23 November.
 - The agent designed a human review package with 568 tasks. It was too big for our team and time. This was also my mistake, because I accepted it without planning the time.
 - The agent made a Precision@3 definition that gave too high scores. We saw it when the baseline got exactly 1.00.
-- Once the agent reported 875 failing tests, but the real problem was a temp folder permission. The code was fine.
+- Once the agent's test command reported success, but in fact all 875 tests had errored because of a temp folder permission. The code was fine; the agent read the test output wrongly.
 - On 6 December (code freeze day) I asked the app "Is MEXT available for me?" and it showed a different programme (IMLEX). More than 800 tests and the benchmark did not catch this, because they only used "Assess …" phrasing. The agent found the cause and we fixed it with tests in PR #16.
 
 The main lesson for me: tests and metrics are not enough. Manual testing with real user questions found problems that automatic checks missed.
@@ -35,7 +35,7 @@ The main lesson for me: tests and metrics are not enough. Manual testing with re
 ### What I would do differently
 - Test the app with real questions from the first week, not only at the end.
 - Plan time for evaluation early and keep it small.
-- Write PLAN.md, AGENTS.md and the agent logs from the start, not at the end.
+- Write PLAN.md, CLAUDE.md and the agent logs from the start, not at the end.
 - Give my teammates clear tasks and make sure everyone commits from the first week.
 - Make smaller pull requests.
 
