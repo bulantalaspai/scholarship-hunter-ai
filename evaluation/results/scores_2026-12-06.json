@@ -1,0 +1,4125 @@
+{
+  "schema_version": 2,
+  "as_of": "2026-11-12",
+  "input_hashes": {
+    "backend/data/curated_scholarships.json": "6cf30b41a8f004e91932680efd3cbbe8833b052bb33d9906e2de6f8a175674b2",
+    "evaluation/data/eligibility_cases.json": "cd7166924df1651fafbf9e52517f2d7a15a842bd68f77122c6bd459c806757cc",
+    "evaluation/data/profiles.json": "3041b0a31aef3d2456db7af55f9496cb69451ee1758cb741de5795f674647566",
+    "evaluation/data/relevance_judgments.json": "476259384db1802d830d9257442df5edc4548d2dec46e944fecb8d2f139ab0e8",
+    "evaluation/data/source_annotations.json": "d8d2c278fc241fa0827d45d28611381c767ea46c9cc5bb62f2038ceeb2d6abe8"
+  },
+  "label_hashes": {
+    "evaluation/ai_judge/eligibility.csv": "5c8d0c2ad847992a85c7fa4f7a1d44a100fecbd4a899198bcdd1bae9f1bc6828",
+    "evaluation/ai_judge/relevance.csv": "268290d51d2d649c2b42ff0f4b291e616a0598eb8d68232e50cdbe6e6093ed18",
+    "evaluation/ai_judge/citations.csv": "5b02781514b342efff8471d29e5f523efc3c872846d612aaa9cb5ab58ec8cde0"
+  },
+  "label_provenance": "All labels were produced by AI, not humans. The Phase 6B 'verified_gold' labels were written by an AI research assistant from official sources; the remaining labels were written by claude-opus-5.5 (AI judge). No human validation was done.",
+  "run": {
+    "path": "C:/Users/Bulan/AppData/Local/Temp/claude/aae648617626b273/f278af0f-aec6-4f48-95e4-5b74dd1d5dac/scratchpad/mext/final_2026-12-06.json",
+    "started_at_utc": "2026-12-06T12:49:19.376842+00:00",
+    "git_base_commit": "3b14627906fa524b63ad364644f0913da81b1a6f",
+    "ollama_version": "0.40.21",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "agent_code_matches_current": true,
+    "metrics": {
+      "label_provenance": "All labels were produced by AI, not humans. The Phase 6B 'verified_gold' labels were written by an AI research assistant from official sources; the remaining labels were written by claude-opus-5.5 (AI judge). No human validation was done.",
+      "real_model": true,
+      "eligibility_accuracy": {
+        "cases": 60,
+        "labelled_cases": 58,
+        "label_sources": {
+          "phase6b_ai_gold": 30,
+          "ai_judge": 28
+        },
+        "not_determinable_cases": [
+          "P14-DAAD-FUNDING",
+          "P16-DAAD-FUNDING"
+        ],
+        "unlabelled_cases": [],
+        "methods": {
+          "deterministic_baseline": {
+            "labelled_cases": 58,
+            "predicted_cases": 58,
+            "correct": 49,
+            "accuracy": 0.8448275862068966,
+            "balanced_accuracy": 0.8875,
+            "prediction_coverage": 1.0,
+            "class_mix": {
+              "eligible": 0,
+              "ineligible": 40,
+              "needs_verification": 18
+            },
+            "classes_without_labels": [
+              "eligible"
+            ],
+            "per_class": {
+              "eligible": {
+                "labelled": 0,
+                "predicted": 0,
+                "correct": 0,
+                "precision": null,
+                "recall": null,
+                "f1": null
+              },
+              "ineligible": {
+                "labelled": 40,
+                "predicted": 31,
+                "correct": 31,
+                "precision": 1.0,
+                "recall": 0.775,
+                "f1": 0.8732394366197184
+              },
+              "needs_verification": {
+                "labelled": 18,
+                "predicted": 27,
+                "correct": 18,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8
+              }
+            },
+            "confusion_matrix": {
+              "eligible": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 0,
+                "missing_or_invalid": 0
+              },
+              "ineligible": {
+                "eligible": 0,
+                "ineligible": 31,
+                "needs_verification": 9,
+                "missing_or_invalid": 0
+              },
+              "needs_verification": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 18,
+                "missing_or_invalid": 0
+              }
+            },
+            "target": 0.9,
+            "target_achieved": false,
+            "by_label_source": {
+              "phase6b_ai_gold": {
+                "labelled_cases": 30,
+                "predicted_cases": 30,
+                "correct": 30,
+                "accuracy": 1.0,
+                "balanced_accuracy": 1.0,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 30,
+                  "needs_verification": 0
+                },
+                "classes_without_labels": [
+                  "eligible",
+                  "needs_verification"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 30,
+                    "predicted": 30,
+                    "correct": 30,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0
+                  },
+                  "needs_verification": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 30,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": true
+              },
+              "ai_judge": {
+                "labelled_cases": 28,
+                "predicted_cases": 28,
+                "correct": 19,
+                "accuracy": 0.6785714285714286,
+                "balanced_accuracy": 0.55,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 10,
+                  "needs_verification": 18
+                },
+                "classes_without_labels": [
+                  "eligible"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 10,
+                    "predicted": 1,
+                    "correct": 1,
+                    "precision": 1.0,
+                    "recall": 0.1,
+                    "f1": 0.18181818181818182
+                  },
+                  "needs_verification": {
+                    "labelled": 18,
+                    "predicted": 27,
+                    "correct": 18,
+                    "precision": 0.6666666666666666,
+                    "recall": 1.0,
+                    "f1": 0.8
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 1,
+                    "needs_verification": 9,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 18,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": false
+              }
+            }
+          },
+          "raw_qwen": {
+            "labelled_cases": 58,
+            "predicted_cases": 58,
+            "correct": 49,
+            "accuracy": 0.8448275862068966,
+            "balanced_accuracy": 0.8875,
+            "prediction_coverage": 1.0,
+            "class_mix": {
+              "eligible": 0,
+              "ineligible": 40,
+              "needs_verification": 18
+            },
+            "classes_without_labels": [
+              "eligible"
+            ],
+            "per_class": {
+              "eligible": {
+                "labelled": 0,
+                "predicted": 0,
+                "correct": 0,
+                "precision": null,
+                "recall": null,
+                "f1": null
+              },
+              "ineligible": {
+                "labelled": 40,
+                "predicted": 31,
+                "correct": 31,
+                "precision": 1.0,
+                "recall": 0.775,
+                "f1": 0.8732394366197184
+              },
+              "needs_verification": {
+                "labelled": 18,
+                "predicted": 27,
+                "correct": 18,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8
+              }
+            },
+            "confusion_matrix": {
+              "eligible": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 0,
+                "missing_or_invalid": 0
+              },
+              "ineligible": {
+                "eligible": 0,
+                "ineligible": 31,
+                "needs_verification": 9,
+                "missing_or_invalid": 0
+              },
+              "needs_verification": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 18,
+                "missing_or_invalid": 0
+              }
+            },
+            "target": 0.9,
+            "target_achieved": false,
+            "by_label_source": {
+              "phase6b_ai_gold": {
+                "labelled_cases": 30,
+                "predicted_cases": 30,
+                "correct": 30,
+                "accuracy": 1.0,
+                "balanced_accuracy": 1.0,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 30,
+                  "needs_verification": 0
+                },
+                "classes_without_labels": [
+                  "eligible",
+                  "needs_verification"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 30,
+                    "predicted": 30,
+                    "correct": 30,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0
+                  },
+                  "needs_verification": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 30,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": true
+              },
+              "ai_judge": {
+                "labelled_cases": 28,
+                "predicted_cases": 28,
+                "correct": 19,
+                "accuracy": 0.6785714285714286,
+                "balanced_accuracy": 0.55,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 10,
+                  "needs_verification": 18
+                },
+                "classes_without_labels": [
+                  "eligible"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 10,
+                    "predicted": 1,
+                    "correct": 1,
+                    "precision": 1.0,
+                    "recall": 0.1,
+                    "f1": 0.18181818181818182
+                  },
+                  "needs_verification": {
+                    "labelled": 18,
+                    "predicted": 27,
+                    "correct": 18,
+                    "precision": 0.6666666666666666,
+                    "recall": 1.0,
+                    "f1": 0.8
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 1,
+                    "needs_verification": 9,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 18,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": false
+              }
+            }
+          },
+          "qwen_with_deterministic_assistance": {
+            "labelled_cases": 58,
+            "predicted_cases": 58,
+            "correct": 49,
+            "accuracy": 0.8448275862068966,
+            "balanced_accuracy": 0.8875,
+            "prediction_coverage": 1.0,
+            "class_mix": {
+              "eligible": 0,
+              "ineligible": 40,
+              "needs_verification": 18
+            },
+            "classes_without_labels": [
+              "eligible"
+            ],
+            "per_class": {
+              "eligible": {
+                "labelled": 0,
+                "predicted": 0,
+                "correct": 0,
+                "precision": null,
+                "recall": null,
+                "f1": null
+              },
+              "ineligible": {
+                "labelled": 40,
+                "predicted": 31,
+                "correct": 31,
+                "precision": 1.0,
+                "recall": 0.775,
+                "f1": 0.8732394366197184
+              },
+              "needs_verification": {
+                "labelled": 18,
+                "predicted": 27,
+                "correct": 18,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8
+              }
+            },
+            "confusion_matrix": {
+              "eligible": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 0,
+                "missing_or_invalid": 0
+              },
+              "ineligible": {
+                "eligible": 0,
+                "ineligible": 31,
+                "needs_verification": 9,
+                "missing_or_invalid": 0
+              },
+              "needs_verification": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 18,
+                "missing_or_invalid": 0
+              }
+            },
+            "target": 0.9,
+            "target_achieved": false,
+            "by_label_source": {
+              "phase6b_ai_gold": {
+                "labelled_cases": 30,
+                "predicted_cases": 30,
+                "correct": 30,
+                "accuracy": 1.0,
+                "balanced_accuracy": 1.0,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 30,
+                  "needs_verification": 0
+                },
+                "classes_without_labels": [
+                  "eligible",
+                  "needs_verification"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 30,
+                    "predicted": 30,
+                    "correct": 30,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0
+                  },
+                  "needs_verification": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 30,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": true
+              },
+              "ai_judge": {
+                "labelled_cases": 28,
+                "predicted_cases": 28,
+                "correct": 19,
+                "accuracy": 0.6785714285714286,
+                "balanced_accuracy": 0.55,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 10,
+                  "needs_verification": 18
+                },
+                "classes_without_labels": [
+                  "eligible"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 10,
+                    "predicted": 1,
+                    "correct": 1,
+                    "precision": 1.0,
+                    "recall": 0.1,
+                    "f1": 0.18181818181818182
+                  },
+                  "needs_verification": {
+                    "labelled": 18,
+                    "predicted": 27,
+                    "correct": 18,
+                    "precision": 0.6666666666666666,
+                    "recall": 1.0,
+                    "f1": 0.8
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 1,
+                    "needs_verification": 9,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 18,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": false
+              }
+            }
+          }
+        },
+        "scope": "Named-programme cases. Raw Qwen uses its own tool assessments; missing target assessments count as incorrect."
+      },
+      "extraction_f1": {
+        "examples": 12,
+        "excluded_examples": 0,
+        "predicted_examples": 12,
+        "gold_assertions": 37,
+        "predicted_assertions": 44,
+        "tp": 34,
+        "fp": 10,
+        "fn": 3,
+        "precision": 0.7727272727272727,
+        "recall": 0.918918918918919,
+        "f1": 0.8395061728395061,
+        "target": 0.85,
+        "target_achieved": false,
+        "scope": "Qwen excerpt probe on 12 short official-source excerpts"
+      },
+      "precision_at_3": {
+        "judged_pool_pairs": 57,
+        "pool_label_sources": {
+          "phase6b_ai_gold": 0,
+          "ai_judge": 57
+        },
+        "pool_labels": {
+          "relevant": 44,
+          "not_relevant": 9,
+          "not_determinable": 4
+        },
+        "methods": {
+          "deterministic_baseline": {
+            "profiles": [
+              {
+                "profile_id": "P01",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P02",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P03",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P04",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P05",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P06",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P07",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P08",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P09",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P10",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P11",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 2,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P12",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P13",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P14",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P15",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P16",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P17",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P18",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P19",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P20",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 0,
+                "distinct_returned": 0,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              }
+            ],
+            "profiles_with_three_relevant": 12,
+            "scored_profiles": 12,
+            "excluded_profiles": {
+              "fewer_than_three_relevant": 8
+            },
+            "precision_at_3": 1.0,
+            "all_profiles_precision_at_3": 0.7333333333333333,
+            "all_profiles": 20,
+            "target": 0.8,
+            "target_achieved": true
+          },
+          "raw_qwen": {
+            "profiles": [
+              {
+                "profile_id": "P01",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 2,
+                "distinct_returned": 2,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": 0.6666666666666666,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P02",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P03",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P04",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 1,
+                "distinct_returned": 1,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": 0.3333333333333333,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P05",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P06",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P07",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 2,
+                "distinct_returned": 2,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": 0.6666666666666666,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P08",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 2,
+                "distinct_returned": 2,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": 0.6666666666666666,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P09",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P10",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P11",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 2,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P12",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P13",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P14",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P15",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P16",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P17",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P18",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P19",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P20",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 0,
+                "distinct_returned": 0,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              }
+            ],
+            "profiles_with_three_relevant": 12,
+            "scored_profiles": 12,
+            "excluded_profiles": {
+              "fewer_than_three_relevant": 8
+            },
+            "precision_at_3": 0.8611111111111112,
+            "all_profiles_precision_at_3": 0.65,
+            "all_profiles": 20,
+            "target": 0.8,
+            "target_achieved": true
+          },
+          "qwen_with_deterministic_assistance": {
+            "profiles": [
+              {
+                "profile_id": "P01",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P02",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P03",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P04",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P05",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P06",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P07",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P08",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P09",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P10",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P11",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 2,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P12",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P13",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P14",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P15",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P16",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P17",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P18",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P19",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P20",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 0,
+                "distinct_returned": 0,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              }
+            ],
+            "profiles_with_three_relevant": 12,
+            "scored_profiles": 12,
+            "excluded_profiles": {
+              "fewer_than_three_relevant": 8
+            },
+            "precision_at_3": 1.0,
+            "all_profiles_precision_at_3": 0.7333333333333333,
+            "all_profiles": 20,
+            "target": 0.8,
+            "target_achieved": true
+          }
+        },
+        "scope": "Relevance only: field, funding preference, nationality and goal fit, and a call that is not closed on the assessment date. Pooled judging over the top three of all scored runs and methods."
+      },
+      "citations": {
+        "methods": {
+          "deterministic_baseline": {
+            "claims": 114,
+            "linked_claims": 114,
+            "supported_claims": 113,
+            "unsupported_claims": 0,
+            "not_determinable_claims": 1,
+            "unlabelled_claims": 0,
+            "citation_coverage": 1.0,
+            "citation_support_rate": 1.0,
+            "fully_supported_share": 0.9912280701754386,
+            "decided_share": 0.9912280701754386,
+            "target": 1.0,
+            "target_achieved": true,
+            "scope": "Emitted programme names and published funding labels",
+            "unique_claim_source_pairs": 22,
+            "pair_label_sources": {
+              "phase6b_ai_gold": 12,
+              "ai_judge": 10
+            }
+          },
+          "raw_qwen": {
+            "claims": 104,
+            "linked_claims": 104,
+            "supported_claims": 103,
+            "unsupported_claims": 0,
+            "not_determinable_claims": 1,
+            "unlabelled_claims": 0,
+            "citation_coverage": 1.0,
+            "citation_support_rate": 1.0,
+            "fully_supported_share": 0.9903846153846154,
+            "decided_share": 0.9903846153846154,
+            "target": 1.0,
+            "target_achieved": true,
+            "scope": "Emitted programme names and published funding labels",
+            "unique_claim_source_pairs": 22,
+            "pair_label_sources": {
+              "phase6b_ai_gold": 12,
+              "ai_judge": 10
+            }
+          },
+          "qwen_with_deterministic_assistance": {
+            "claims": 114,
+            "linked_claims": 114,
+            "supported_claims": 113,
+            "unsupported_claims": 0,
+            "not_determinable_claims": 1,
+            "unlabelled_claims": 0,
+            "citation_coverage": 1.0,
+            "citation_support_rate": 1.0,
+            "fully_supported_share": 0.9912280701754386,
+            "decided_share": 0.9912280701754386,
+            "target": 1.0,
+            "target_achieved": true,
+            "scope": "Emitted programme names and published funding labels",
+            "unique_claim_source_pairs": 22,
+            "pair_label_sources": {
+              "phase6b_ai_gold": 12,
+              "ai_judge": 10
+            }
+          }
+        }
+      },
+      "agent_benchmarks": {
+        "baseline": {
+          "requests": 20,
+          "candidate_responses": 19,
+          "recommendation_coverage": 0.95,
+          "responses_with_nonfailed_candidates": 19,
+          "returned_ineligible_candidates": 0,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 1,
+          "abstention_rate": 0.05,
+          "budget_stops": 0,
+          "mean_latency_seconds": 0.0016863,
+          "median_latency_seconds": 0.001612,
+          "p95_latency_seconds": 0.002031,
+          "tool_calls": 0,
+          "successful_tool_calls": 0,
+          "tool_success_rate": null,
+          "tool_outcomes": {
+            "ok": 0,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "raw_qwen": {
+          "requests": 20,
+          "candidate_responses": 19,
+          "recommendation_coverage": 0.95,
+          "responses_with_nonfailed_candidates": 19,
+          "returned_ineligible_candidates": 0,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 1,
+          "abstention_rate": 0.05,
+          "budget_stops": 0,
+          "mean_latency_seconds": 3.37508905,
+          "median_latency_seconds": 3.1148445000000002,
+          "p95_latency_seconds": 4.497643,
+          "tool_calls": 31,
+          "successful_tool_calls": 31,
+          "tool_success_rate": 1.0,
+          "tool_outcomes": {
+            "ok": 31,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "qwen_with_deterministic_assistance": {
+          "requests": 20,
+          "candidate_responses": 19,
+          "recommendation_coverage": 0.95,
+          "responses_with_nonfailed_candidates": 19,
+          "returned_ineligible_candidates": 0,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 1,
+          "abstention_rate": 0.05,
+          "budget_stops": 0,
+          "mean_latency_seconds": 3.37508905,
+          "median_latency_seconds": 3.1148445000000002,
+          "p95_latency_seconds": 4.497643,
+          "tool_calls": 31,
+          "successful_tool_calls": 31,
+          "tool_success_rate": 1.0,
+          "tool_outcomes": {
+            "ok": 31,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "retention": {
+          "profiles": [
+            {
+              "profile_id": "P01",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 2,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 2,
+              "deterministic_assistance_needed": true,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P02",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P03",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P04",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 1,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 1,
+              "deterministic_assistance_needed": true,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P05",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P06",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P07",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 2,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 2,
+              "deterministic_assistance_needed": true,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P08",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 2,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 2,
+              "deterministic_assistance_needed": true,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P09",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P10",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P11",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P12",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P13",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P14",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P15",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P16",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P17",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P18",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P19",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P20",
+              "baseline_top_three": 0,
+              "canonical_top_three_retained": 0,
+              "assisted_top_three_retained": 0,
+              "baseline_viable_pool": 0,
+              "full_pool_retained": 0,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 0,
+              "assisted_unique_candidates": 0,
+              "raw_canonical_overlap": 0,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": false
+            }
+          ],
+          "requests": 20,
+          "canonical_top_three_observed_requests": 20,
+          "canonical_top_three_expected": 57,
+          "canonical_top_three_retained": 57,
+          "canonical_top_three_retention": 1.0,
+          "full_pool_observed_requests": 20,
+          "full_pool_expected": 335,
+          "full_pool_retained": 335,
+          "full_pool_retention_recall": 1.0,
+          "assisted_top_three_retention": 1.0,
+          "deterministic_assistance_needed_requests": 4,
+          "deterministic_assistance_needed_frequency": 0.2,
+          "assistance_only_responses": 0,
+          "scope": "Retention against deterministic retrieval of uncertain candidates. Relevance is scored separately by Precision@3 (backend.evaluation.score). Assistance is needed when public candidates contain IDs absent from the raw model selection. Canonical discovery presence alone is excluded."
+        },
+        "named_targets": {
+          "deterministic_baseline": {
+            "requested_cases": 60,
+            "targets_returned": 60,
+            "recall": 1.0,
+            "scope": "Full-catalogue deterministic assessments"
+          },
+          "raw_tool_assessment": {
+            "requested_cases": 60,
+            "targets_returned": 60,
+            "recall": 1.0,
+            "scope": "Named catalogue target retrieval with no relevance assumption"
+          },
+          "raw_final_selection": {
+            "requested_cases": 60,
+            "targets_returned": 51,
+            "recall": 0.85,
+            "scope": "Named catalogue target retrieval with no relevance assumption"
+          },
+          "assisted_response": {
+            "requested_cases": 60,
+            "targets_returned": 60,
+            "recall": 1.0,
+            "scope": "Named catalogue target retrieval with no relevance assumption"
+          }
+        },
+        "case_operational": {
+          "requests": 60,
+          "candidate_responses": 51,
+          "recommendation_coverage": 0.85,
+          "responses_with_nonfailed_candidates": 29,
+          "returned_ineligible_candidates": 22,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 9,
+          "abstention_rate": 0.15,
+          "budget_stops": 8,
+          "mean_latency_seconds": 3.4057155166666666,
+          "median_latency_seconds": 3.6376375000000003,
+          "p95_latency_seconds": 3.858597,
+          "tool_calls": 113,
+          "successful_tool_calls": 113,
+          "tool_success_rate": 1.0,
+          "tool_outcomes": {
+            "ok": 113,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "general_rounds": {
+          "model_rounds": 51,
+          "mean_rounds_per_request": 2.55,
+          "maximum_rounds_per_request": 4,
+          "maximum_estimated_input_tokens": 3255,
+          "maximum_reported_prompt_tokens": 1534,
+          "context_budget_stops": 0,
+          "invalid_schema_rounds": 0,
+          "unassessed_selection_rounds": 0,
+          "outside_named_target_rounds": 0,
+          "invalid_explanation_reference_rounds": 0,
+          "mean_round_seconds": 1.3183841372549019
+        },
+        "case_rounds": {
+          "model_rounds": 223,
+          "mean_rounds_per_request": 3.716666666666667,
+          "maximum_rounds_per_request": 4,
+          "maximum_estimated_input_tokens": 3033,
+          "maximum_reported_prompt_tokens": 1428,
+          "context_budget_stops": 0,
+          "invalid_schema_rounds": 58,
+          "unassessed_selection_rounds": 0,
+          "outside_named_target_rounds": 0,
+          "invalid_explanation_reference_rounds": 0,
+          "mean_round_seconds": 0.9129163094170404
+        },
+        "explicit_fallback_responses": 0,
+        "case_explicit_fallback_responses": 0,
+        "case_assistance_needed_requests": 9
+      },
+      "proposal_targets": {
+        "eligibility_accuracy": {
+          "target": 0.9,
+          "labels": "Phase 6B AI gold + AI judge",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 0.8448275862068966,
+              "achieved": false
+            },
+            "raw_qwen": {
+              "value": 0.8448275862068966,
+              "achieved": false
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 0.8448275862068966,
+              "achieved": false
+            }
+          }
+        },
+        "extraction_f1": {
+          "target": 0.85,
+          "labels": "Phase 6B AI source annotations",
+          "methods": {
+            "qwen_excerpt_extraction": {
+              "value": 0.8395061728395061,
+              "achieved": false
+            }
+          }
+        },
+        "precision_at_3": {
+          "target": 0.8,
+          "labels": "AI judge + Phase 6B AI gold negatives",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 1.0,
+              "achieved": true,
+              "scored_profiles": 12
+            },
+            "raw_qwen": {
+              "value": 0.8611111111111112,
+              "achieved": true,
+              "scored_profiles": 12
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 1.0,
+              "achieved": true,
+              "scored_profiles": 12
+            }
+          }
+        },
+        "precision_at_3_all_profiles": {
+          "target": 0.8,
+          "labels": "AI judge + Phase 6B AI gold negatives",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 0.7333333333333333,
+              "achieved": false,
+              "scored_profiles": 20
+            },
+            "raw_qwen": {
+              "value": 0.65,
+              "achieved": false,
+              "scored_profiles": 20
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 0.7333333333333333,
+              "achieved": false,
+              "scored_profiles": 20
+            }
+          }
+        },
+        "citation_coverage": {
+          "target": 1.0,
+          "labels": "None needed (HTTPS link presence)",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 1.0,
+              "achieved": true
+            },
+            "raw_qwen": {
+              "value": 1.0,
+              "achieved": true
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 1.0,
+              "achieved": true
+            }
+          }
+        },
+        "citation_support": {
+          "target": "manual check in the proposal; all claims supported",
+          "labels": "Phase 6B AI source annotations + AI judge",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 1.0,
+              "achieved": false
+            },
+            "raw_qwen": {
+              "value": 1.0,
+              "achieved": false
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 1.0,
+              "achieved": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "before": {
+    "path": "evaluation/results/final_2026-11-13.json",
+    "started_at_utc": "2026-11-13T06:57:28.346553+00:00",
+    "git_base_commit": "3e245620b67ca3a1782666f07ed02a00368a737c",
+    "ollama_version": "0.40.16",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "agent_code_matches_current": false,
+    "metrics": {
+      "label_provenance": "All labels were produced by AI, not humans. The Phase 6B 'verified_gold' labels were written by an AI research assistant from official sources; the remaining labels were written by claude-opus-5.5 (AI judge). No human validation was done.",
+      "real_model": true,
+      "eligibility_accuracy": {
+        "cases": 60,
+        "labelled_cases": 58,
+        "label_sources": {
+          "phase6b_ai_gold": 30,
+          "ai_judge": 28
+        },
+        "not_determinable_cases": [
+          "P14-DAAD-FUNDING",
+          "P16-DAAD-FUNDING"
+        ],
+        "unlabelled_cases": [],
+        "methods": {
+          "deterministic_baseline": {
+            "labelled_cases": 58,
+            "predicted_cases": 58,
+            "correct": 49,
+            "accuracy": 0.8448275862068966,
+            "balanced_accuracy": 0.8875,
+            "prediction_coverage": 1.0,
+            "class_mix": {
+              "eligible": 0,
+              "ineligible": 40,
+              "needs_verification": 18
+            },
+            "classes_without_labels": [
+              "eligible"
+            ],
+            "per_class": {
+              "eligible": {
+                "labelled": 0,
+                "predicted": 0,
+                "correct": 0,
+                "precision": null,
+                "recall": null,
+                "f1": null
+              },
+              "ineligible": {
+                "labelled": 40,
+                "predicted": 31,
+                "correct": 31,
+                "precision": 1.0,
+                "recall": 0.775,
+                "f1": 0.8732394366197184
+              },
+              "needs_verification": {
+                "labelled": 18,
+                "predicted": 27,
+                "correct": 18,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8
+              }
+            },
+            "confusion_matrix": {
+              "eligible": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 0,
+                "missing_or_invalid": 0
+              },
+              "ineligible": {
+                "eligible": 0,
+                "ineligible": 31,
+                "needs_verification": 9,
+                "missing_or_invalid": 0
+              },
+              "needs_verification": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 18,
+                "missing_or_invalid": 0
+              }
+            },
+            "target": 0.9,
+            "target_achieved": false,
+            "by_label_source": {
+              "phase6b_ai_gold": {
+                "labelled_cases": 30,
+                "predicted_cases": 30,
+                "correct": 30,
+                "accuracy": 1.0,
+                "balanced_accuracy": 1.0,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 30,
+                  "needs_verification": 0
+                },
+                "classes_without_labels": [
+                  "eligible",
+                  "needs_verification"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 30,
+                    "predicted": 30,
+                    "correct": 30,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0
+                  },
+                  "needs_verification": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 30,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": true
+              },
+              "ai_judge": {
+                "labelled_cases": 28,
+                "predicted_cases": 28,
+                "correct": 19,
+                "accuracy": 0.6785714285714286,
+                "balanced_accuracy": 0.55,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 10,
+                  "needs_verification": 18
+                },
+                "classes_without_labels": [
+                  "eligible"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 10,
+                    "predicted": 1,
+                    "correct": 1,
+                    "precision": 1.0,
+                    "recall": 0.1,
+                    "f1": 0.18181818181818182
+                  },
+                  "needs_verification": {
+                    "labelled": 18,
+                    "predicted": 27,
+                    "correct": 18,
+                    "precision": 0.6666666666666666,
+                    "recall": 1.0,
+                    "f1": 0.8
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 1,
+                    "needs_verification": 9,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 18,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": false
+              }
+            }
+          },
+          "raw_qwen": {
+            "labelled_cases": 58,
+            "predicted_cases": 58,
+            "correct": 49,
+            "accuracy": 0.8448275862068966,
+            "balanced_accuracy": 0.8875,
+            "prediction_coverage": 1.0,
+            "class_mix": {
+              "eligible": 0,
+              "ineligible": 40,
+              "needs_verification": 18
+            },
+            "classes_without_labels": [
+              "eligible"
+            ],
+            "per_class": {
+              "eligible": {
+                "labelled": 0,
+                "predicted": 0,
+                "correct": 0,
+                "precision": null,
+                "recall": null,
+                "f1": null
+              },
+              "ineligible": {
+                "labelled": 40,
+                "predicted": 31,
+                "correct": 31,
+                "precision": 1.0,
+                "recall": 0.775,
+                "f1": 0.8732394366197184
+              },
+              "needs_verification": {
+                "labelled": 18,
+                "predicted": 27,
+                "correct": 18,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8
+              }
+            },
+            "confusion_matrix": {
+              "eligible": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 0,
+                "missing_or_invalid": 0
+              },
+              "ineligible": {
+                "eligible": 0,
+                "ineligible": 31,
+                "needs_verification": 9,
+                "missing_or_invalid": 0
+              },
+              "needs_verification": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 18,
+                "missing_or_invalid": 0
+              }
+            },
+            "target": 0.9,
+            "target_achieved": false,
+            "by_label_source": {
+              "phase6b_ai_gold": {
+                "labelled_cases": 30,
+                "predicted_cases": 30,
+                "correct": 30,
+                "accuracy": 1.0,
+                "balanced_accuracy": 1.0,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 30,
+                  "needs_verification": 0
+                },
+                "classes_without_labels": [
+                  "eligible",
+                  "needs_verification"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 30,
+                    "predicted": 30,
+                    "correct": 30,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0
+                  },
+                  "needs_verification": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 30,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": true
+              },
+              "ai_judge": {
+                "labelled_cases": 28,
+                "predicted_cases": 28,
+                "correct": 19,
+                "accuracy": 0.6785714285714286,
+                "balanced_accuracy": 0.55,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 10,
+                  "needs_verification": 18
+                },
+                "classes_without_labels": [
+                  "eligible"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 10,
+                    "predicted": 1,
+                    "correct": 1,
+                    "precision": 1.0,
+                    "recall": 0.1,
+                    "f1": 0.18181818181818182
+                  },
+                  "needs_verification": {
+                    "labelled": 18,
+                    "predicted": 27,
+                    "correct": 18,
+                    "precision": 0.6666666666666666,
+                    "recall": 1.0,
+                    "f1": 0.8
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 1,
+                    "needs_verification": 9,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 18,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": false
+              }
+            }
+          },
+          "qwen_with_deterministic_assistance": {
+            "labelled_cases": 58,
+            "predicted_cases": 58,
+            "correct": 49,
+            "accuracy": 0.8448275862068966,
+            "balanced_accuracy": 0.8875,
+            "prediction_coverage": 1.0,
+            "class_mix": {
+              "eligible": 0,
+              "ineligible": 40,
+              "needs_verification": 18
+            },
+            "classes_without_labels": [
+              "eligible"
+            ],
+            "per_class": {
+              "eligible": {
+                "labelled": 0,
+                "predicted": 0,
+                "correct": 0,
+                "precision": null,
+                "recall": null,
+                "f1": null
+              },
+              "ineligible": {
+                "labelled": 40,
+                "predicted": 31,
+                "correct": 31,
+                "precision": 1.0,
+                "recall": 0.775,
+                "f1": 0.8732394366197184
+              },
+              "needs_verification": {
+                "labelled": 18,
+                "predicted": 27,
+                "correct": 18,
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8
+              }
+            },
+            "confusion_matrix": {
+              "eligible": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 0,
+                "missing_or_invalid": 0
+              },
+              "ineligible": {
+                "eligible": 0,
+                "ineligible": 31,
+                "needs_verification": 9,
+                "missing_or_invalid": 0
+              },
+              "needs_verification": {
+                "eligible": 0,
+                "ineligible": 0,
+                "needs_verification": 18,
+                "missing_or_invalid": 0
+              }
+            },
+            "target": 0.9,
+            "target_achieved": false,
+            "by_label_source": {
+              "phase6b_ai_gold": {
+                "labelled_cases": 30,
+                "predicted_cases": 30,
+                "correct": 30,
+                "accuracy": 1.0,
+                "balanced_accuracy": 1.0,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 30,
+                  "needs_verification": 0
+                },
+                "classes_without_labels": [
+                  "eligible",
+                  "needs_verification"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 30,
+                    "predicted": 30,
+                    "correct": 30,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1": 1.0
+                  },
+                  "needs_verification": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 30,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": true
+              },
+              "ai_judge": {
+                "labelled_cases": 28,
+                "predicted_cases": 28,
+                "correct": 19,
+                "accuracy": 0.6785714285714286,
+                "balanced_accuracy": 0.55,
+                "prediction_coverage": 1.0,
+                "class_mix": {
+                  "eligible": 0,
+                  "ineligible": 10,
+                  "needs_verification": 18
+                },
+                "classes_without_labels": [
+                  "eligible"
+                ],
+                "per_class": {
+                  "eligible": {
+                    "labelled": 0,
+                    "predicted": 0,
+                    "correct": 0,
+                    "precision": null,
+                    "recall": null,
+                    "f1": null
+                  },
+                  "ineligible": {
+                    "labelled": 10,
+                    "predicted": 1,
+                    "correct": 1,
+                    "precision": 1.0,
+                    "recall": 0.1,
+                    "f1": 0.18181818181818182
+                  },
+                  "needs_verification": {
+                    "labelled": 18,
+                    "predicted": 27,
+                    "correct": 18,
+                    "precision": 0.6666666666666666,
+                    "recall": 1.0,
+                    "f1": 0.8
+                  }
+                },
+                "confusion_matrix": {
+                  "eligible": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 0,
+                    "missing_or_invalid": 0
+                  },
+                  "ineligible": {
+                    "eligible": 0,
+                    "ineligible": 1,
+                    "needs_verification": 9,
+                    "missing_or_invalid": 0
+                  },
+                  "needs_verification": {
+                    "eligible": 0,
+                    "ineligible": 0,
+                    "needs_verification": 18,
+                    "missing_or_invalid": 0
+                  }
+                },
+                "target": 0.9,
+                "target_achieved": false
+              }
+            }
+          }
+        },
+        "scope": "Named-programme cases. Raw Qwen uses its own tool assessments; missing target assessments count as incorrect."
+      },
+      "extraction_f1": {
+        "examples": 12,
+        "excluded_examples": 0,
+        "predicted_examples": 12,
+        "gold_assertions": 37,
+        "predicted_assertions": 44,
+        "tp": 34,
+        "fp": 10,
+        "fn": 3,
+        "precision": 0.7727272727272727,
+        "recall": 0.918918918918919,
+        "f1": 0.8395061728395061,
+        "target": 0.85,
+        "target_achieved": false,
+        "scope": "Qwen excerpt probe on 12 short official-source excerpts"
+      },
+      "precision_at_3": {
+        "judged_pool_pairs": 57,
+        "pool_label_sources": {
+          "phase6b_ai_gold": 0,
+          "ai_judge": 57
+        },
+        "pool_labels": {
+          "relevant": 44,
+          "not_relevant": 9,
+          "not_determinable": 4
+        },
+        "methods": {
+          "deterministic_baseline": {
+            "profiles": [
+              {
+                "profile_id": "P01",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P02",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P03",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P04",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P05",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P06",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P07",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P08",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P09",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P10",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P11",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 2,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P12",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P13",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P14",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P15",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P16",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P17",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P18",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P19",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P20",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 0,
+                "distinct_returned": 0,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              }
+            ],
+            "profiles_with_three_relevant": 12,
+            "scored_profiles": 12,
+            "excluded_profiles": {
+              "fewer_than_three_relevant": 8
+            },
+            "precision_at_3": 1.0,
+            "all_profiles_precision_at_3": 0.7333333333333333,
+            "all_profiles": 20,
+            "target": 0.8,
+            "target_achieved": true
+          },
+          "raw_qwen": {
+            "profiles": [
+              {
+                "profile_id": "P01",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P02",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P03",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P04",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P05",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P06",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 2,
+                "distinct_returned": 2,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": 0.6666666666666666,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P07",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P08",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 2,
+                "distinct_returned": 2,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": 0.6666666666666666,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P09",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P10",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P11",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 2,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P12",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P13",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P14",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P15",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P16",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P17",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P18",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P19",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P20",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 0,
+                "distinct_returned": 0,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              }
+            ],
+            "profiles_with_three_relevant": 12,
+            "scored_profiles": 12,
+            "excluded_profiles": {
+              "fewer_than_three_relevant": 8
+            },
+            "precision_at_3": 0.9444444444444445,
+            "all_profiles_precision_at_3": 0.7,
+            "all_profiles": 20,
+            "target": 0.8,
+            "target_achieved": true
+          },
+          "qwen_with_deterministic_assistance": {
+            "profiles": [
+              {
+                "profile_id": "P01",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P02",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P03",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P04",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P05",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P06",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P07",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P08",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P09",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P10",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P11",
+                "relevant_opportunities_in_pool": 1,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 1,
+                "undetermined_slots": 2,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.3333333333333333,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P12",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P13",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P14",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P15",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P16",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 1,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P17",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P18",
+                "relevant_opportunities_in_pool": 3,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 3,
+                "undetermined_slots": 0,
+                "precision_at_3": 1.0,
+                "lower_bound_precision_at_3": 1.0,
+                "status": "scored"
+              },
+              {
+                "profile_id": "P19",
+                "relevant_opportunities_in_pool": 2,
+                "returned_slots": 3,
+                "distinct_returned": 3,
+                "relevant_hits": 2,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.6666666666666666,
+                "status": "fewer_than_three_relevant"
+              },
+              {
+                "profile_id": "P20",
+                "relevant_opportunities_in_pool": 0,
+                "returned_slots": 0,
+                "distinct_returned": 0,
+                "relevant_hits": 0,
+                "undetermined_slots": 0,
+                "precision_at_3": null,
+                "lower_bound_precision_at_3": 0.0,
+                "status": "fewer_than_three_relevant"
+              }
+            ],
+            "profiles_with_three_relevant": 12,
+            "scored_profiles": 12,
+            "excluded_profiles": {
+              "fewer_than_three_relevant": 8
+            },
+            "precision_at_3": 1.0,
+            "all_profiles_precision_at_3": 0.7333333333333333,
+            "all_profiles": 20,
+            "target": 0.8,
+            "target_achieved": true
+          }
+        },
+        "scope": "Relevance only: field, funding preference, nationality and goal fit, and a call that is not closed on the assessment date. Pooled judging over the top three of all scored runs and methods."
+      },
+      "citations": {
+        "methods": {
+          "deterministic_baseline": {
+            "claims": 114,
+            "linked_claims": 114,
+            "supported_claims": 113,
+            "unsupported_claims": 0,
+            "not_determinable_claims": 1,
+            "unlabelled_claims": 0,
+            "citation_coverage": 1.0,
+            "citation_support_rate": 1.0,
+            "fully_supported_share": 0.9912280701754386,
+            "decided_share": 0.9912280701754386,
+            "target": 1.0,
+            "target_achieved": true,
+            "scope": "Emitted programme names and published funding labels",
+            "unique_claim_source_pairs": 22,
+            "pair_label_sources": {
+              "phase6b_ai_gold": 12,
+              "ai_judge": 10
+            }
+          },
+          "raw_qwen": {
+            "claims": 110,
+            "linked_claims": 110,
+            "supported_claims": 109,
+            "unsupported_claims": 0,
+            "not_determinable_claims": 1,
+            "unlabelled_claims": 0,
+            "citation_coverage": 1.0,
+            "citation_support_rate": 1.0,
+            "fully_supported_share": 0.990909090909091,
+            "decided_share": 0.990909090909091,
+            "target": 1.0,
+            "target_achieved": true,
+            "scope": "Emitted programme names and published funding labels",
+            "unique_claim_source_pairs": 22,
+            "pair_label_sources": {
+              "phase6b_ai_gold": 12,
+              "ai_judge": 10
+            }
+          },
+          "qwen_with_deterministic_assistance": {
+            "claims": 114,
+            "linked_claims": 114,
+            "supported_claims": 113,
+            "unsupported_claims": 0,
+            "not_determinable_claims": 1,
+            "unlabelled_claims": 0,
+            "citation_coverage": 1.0,
+            "citation_support_rate": 1.0,
+            "fully_supported_share": 0.9912280701754386,
+            "decided_share": 0.9912280701754386,
+            "target": 1.0,
+            "target_achieved": true,
+            "scope": "Emitted programme names and published funding labels",
+            "unique_claim_source_pairs": 22,
+            "pair_label_sources": {
+              "phase6b_ai_gold": 12,
+              "ai_judge": 10
+            }
+          }
+        }
+      },
+      "agent_benchmarks": {
+        "baseline": {
+          "requests": 20,
+          "candidate_responses": 19,
+          "recommendation_coverage": 0.95,
+          "responses_with_nonfailed_candidates": 19,
+          "returned_ineligible_candidates": 0,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 1,
+          "abstention_rate": 0.05,
+          "budget_stops": 0,
+          "mean_latency_seconds": 0.00175335,
+          "median_latency_seconds": 0.0016485,
+          "p95_latency_seconds": 0.002476,
+          "tool_calls": 0,
+          "successful_tool_calls": 0,
+          "tool_success_rate": null,
+          "tool_outcomes": {
+            "ok": 0,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "raw_qwen": {
+          "requests": 20,
+          "candidate_responses": 19,
+          "recommendation_coverage": 0.95,
+          "responses_with_nonfailed_candidates": 19,
+          "returned_ineligible_candidates": 0,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 1,
+          "abstention_rate": 0.05,
+          "budget_stops": 0,
+          "mean_latency_seconds": 3.7572347500000003,
+          "median_latency_seconds": 3.143735,
+          "p95_latency_seconds": 5.929042,
+          "tool_calls": 30,
+          "successful_tool_calls": 30,
+          "tool_success_rate": 1.0,
+          "tool_outcomes": {
+            "ok": 30,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "qwen_with_deterministic_assistance": {
+          "requests": 20,
+          "candidate_responses": 19,
+          "recommendation_coverage": 0.95,
+          "responses_with_nonfailed_candidates": 19,
+          "returned_ineligible_candidates": 0,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 1,
+          "abstention_rate": 0.05,
+          "budget_stops": 0,
+          "mean_latency_seconds": 3.7572347500000003,
+          "median_latency_seconds": 3.143735,
+          "p95_latency_seconds": 5.929042,
+          "tool_calls": 30,
+          "successful_tool_calls": 30,
+          "tool_success_rate": 1.0,
+          "tool_outcomes": {
+            "ok": 30,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "retention": {
+          "profiles": [
+            {
+              "profile_id": "P01",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P02",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P03",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P04",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P05",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P06",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 2,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 2,
+              "deterministic_assistance_needed": true,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P07",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P08",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 2,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 2,
+              "deterministic_assistance_needed": true,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P09",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P10",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P11",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P12",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P13",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P14",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P15",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P16",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P17",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P18",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 15,
+              "full_pool_retained": 15,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P19",
+              "baseline_top_three": 3,
+              "canonical_top_three_retained": 3,
+              "assisted_top_three_retained": 3,
+              "baseline_viable_pool": 20,
+              "full_pool_retained": 20,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 3,
+              "assisted_unique_candidates": 3,
+              "raw_canonical_overlap": 3,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": true
+            },
+            {
+              "profile_id": "P20",
+              "baseline_top_three": 0,
+              "canonical_top_three_retained": 0,
+              "assisted_top_three_retained": 0,
+              "baseline_viable_pool": 0,
+              "full_pool_retained": 0,
+              "full_pool_unexpected_ids": [],
+              "raw_candidates": 0,
+              "assisted_unique_candidates": 0,
+              "raw_canonical_overlap": 0,
+              "deterministic_assistance_needed": false,
+              "assistance_only_response": false,
+              "assisted_without_confirmed_failure": false
+            }
+          ],
+          "requests": 20,
+          "canonical_top_three_observed_requests": 20,
+          "canonical_top_three_expected": 57,
+          "canonical_top_three_retained": 57,
+          "canonical_top_three_retention": 1.0,
+          "full_pool_observed_requests": 20,
+          "full_pool_expected": 335,
+          "full_pool_retained": 335,
+          "full_pool_retention_recall": 1.0,
+          "assisted_top_three_retention": 1.0,
+          "deterministic_assistance_needed_requests": 2,
+          "deterministic_assistance_needed_frequency": 0.1,
+          "assistance_only_responses": 0,
+          "scope": "Retention against deterministic retrieval of uncertain candidates. Relevance is scored separately by Precision@3 (backend.evaluation.score). Assistance is needed when public candidates contain IDs absent from the raw model selection. Canonical discovery presence alone is excluded."
+        },
+        "named_targets": {
+          "deterministic_baseline": {
+            "requested_cases": 60,
+            "targets_returned": 60,
+            "recall": 1.0,
+            "scope": "Full-catalogue deterministic assessments"
+          },
+          "raw_tool_assessment": {
+            "requested_cases": 60,
+            "targets_returned": 60,
+            "recall": 1.0,
+            "scope": "Named catalogue target retrieval with no relevance assumption"
+          },
+          "raw_final_selection": {
+            "requested_cases": 60,
+            "targets_returned": 53,
+            "recall": 0.8833333333333333,
+            "scope": "Named catalogue target retrieval with no relevance assumption"
+          },
+          "assisted_response": {
+            "requested_cases": 60,
+            "targets_returned": 60,
+            "recall": 1.0,
+            "scope": "Named catalogue target retrieval with no relevance assumption"
+          }
+        },
+        "case_operational": {
+          "requests": 60,
+          "candidate_responses": 53,
+          "recommendation_coverage": 0.8833333333333333,
+          "responses_with_nonfailed_candidates": 29,
+          "returned_ineligible_candidates": 24,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "abstentions": 7,
+          "abstention_rate": 0.11666666666666667,
+          "budget_stops": 6,
+          "mean_latency_seconds": 3.67685925,
+          "median_latency_seconds": 3.7606695,
+          "p95_latency_seconds": 4.205063,
+          "tool_calls": 128,
+          "successful_tool_calls": 128,
+          "tool_success_rate": 1.0,
+          "tool_outcomes": {
+            "ok": 128,
+            "invalid_arguments": 0,
+            "blocked": 0,
+            "error": 0,
+            "unknown_tool": 0
+          }
+        },
+        "general_rounds": {
+          "model_rounds": 50,
+          "mean_rounds_per_request": 2.5,
+          "maximum_rounds_per_request": 4,
+          "maximum_estimated_input_tokens": 3252,
+          "maximum_reported_prompt_tokens": 1458,
+          "context_budget_stops": 0,
+          "invalid_schema_rounds": 2,
+          "unassessed_selection_rounds": 0,
+          "outside_named_target_rounds": 0,
+          "invalid_explanation_reference_rounds": 0,
+          "mean_round_seconds": 1.49762888
+        },
+        "case_rounds": {
+          "model_rounds": 230,
+          "mean_rounds_per_request": 3.8333333333333335,
+          "maximum_rounds_per_request": 4,
+          "maximum_estimated_input_tokens": 3100,
+          "maximum_reported_prompt_tokens": 1374,
+          "context_budget_stops": 0,
+          "invalid_schema_rounds": 48,
+          "unassessed_selection_rounds": 0,
+          "outside_named_target_rounds": 0,
+          "invalid_explanation_reference_rounds": 0,
+          "mean_round_seconds": 0.9556986565217391
+        },
+        "explicit_fallback_responses": 0,
+        "case_explicit_fallback_responses": 0,
+        "case_assistance_needed_requests": 7
+      },
+      "proposal_targets": {
+        "eligibility_accuracy": {
+          "target": 0.9,
+          "labels": "Phase 6B AI gold + AI judge",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 0.8448275862068966,
+              "achieved": false
+            },
+            "raw_qwen": {
+              "value": 0.8448275862068966,
+              "achieved": false
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 0.8448275862068966,
+              "achieved": false
+            }
+          }
+        },
+        "extraction_f1": {
+          "target": 0.85,
+          "labels": "Phase 6B AI source annotations",
+          "methods": {
+            "qwen_excerpt_extraction": {
+              "value": 0.8395061728395061,
+              "achieved": false
+            }
+          }
+        },
+        "precision_at_3": {
+          "target": 0.8,
+          "labels": "AI judge + Phase 6B AI gold negatives",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 1.0,
+              "achieved": true,
+              "scored_profiles": 12
+            },
+            "raw_qwen": {
+              "value": 0.9444444444444445,
+              "achieved": true,
+              "scored_profiles": 12
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 1.0,
+              "achieved": true,
+              "scored_profiles": 12
+            }
+          }
+        },
+        "precision_at_3_all_profiles": {
+          "target": 0.8,
+          "labels": "AI judge + Phase 6B AI gold negatives",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 0.7333333333333333,
+              "achieved": false,
+              "scored_profiles": 20
+            },
+            "raw_qwen": {
+              "value": 0.7,
+              "achieved": false,
+              "scored_profiles": 20
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 0.7333333333333333,
+              "achieved": false,
+              "scored_profiles": 20
+            }
+          }
+        },
+        "citation_coverage": {
+          "target": 1.0,
+          "labels": "None needed (HTTPS link presence)",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 1.0,
+              "achieved": true
+            },
+            "raw_qwen": {
+              "value": 1.0,
+              "achieved": true
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 1.0,
+              "achieved": true
+            }
+          }
+        },
+        "citation_support": {
+          "target": "manual check in the proposal; all claims supported",
+          "labels": "Phase 6B AI source annotations + AI judge",
+          "methods": {
+            "deterministic_baseline": {
+              "value": 1.0,
+              "achieved": false
+            },
+            "raw_qwen": {
+              "value": 1.0,
+              "achieved": false
+            },
+            "qwen_with_deterministic_assistance": {
+              "value": 1.0,
+              "achieved": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "comparison": {
+    "eligibility_accuracy.deterministic_baseline": {
+      "before": 0.8448275862068966,
+      "after": 0.8448275862068966,
+      "change": 0.0
+    },
+    "eligibility_accuracy.raw_qwen": {
+      "before": 0.8448275862068966,
+      "after": 0.8448275862068966,
+      "change": 0.0
+    },
+    "eligibility_accuracy.qwen_with_deterministic_assistance": {
+      "before": 0.8448275862068966,
+      "after": 0.8448275862068966,
+      "change": 0.0
+    },
+    "extraction_f1.qwen_excerpt_extraction": {
+      "before": 0.8395061728395061,
+      "after": 0.8395061728395061,
+      "change": 0.0
+    },
+    "precision_at_3.deterministic_baseline": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "precision_at_3.raw_qwen": {
+      "before": 0.9444444444444445,
+      "after": 0.8611111111111112,
+      "change": -0.08333333333333337
+    },
+    "precision_at_3.qwen_with_deterministic_assistance": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "precision_at_3_all_profiles.deterministic_baseline": {
+      "before": 0.7333333333333333,
+      "after": 0.7333333333333333,
+      "change": 0.0
+    },
+    "precision_at_3_all_profiles.raw_qwen": {
+      "before": 0.7,
+      "after": 0.65,
+      "change": -0.04999999999999993
+    },
+    "precision_at_3_all_profiles.qwen_with_deterministic_assistance": {
+      "before": 0.7333333333333333,
+      "after": 0.7333333333333333,
+      "change": 0.0
+    },
+    "citation_coverage.deterministic_baseline": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "citation_coverage.raw_qwen": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "citation_coverage.qwen_with_deterministic_assistance": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "citation_support.deterministic_baseline": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "citation_support.raw_qwen": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "citation_support.qwen_with_deterministic_assistance": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "general.raw_qwen.recommendation_coverage": {
+      "before": 0.95,
+      "after": 0.95,
+      "change": 0.0
+    },
+    "general.raw_qwen.budget_stops": {
+      "before": 0,
+      "after": 0,
+      "change": 0
+    },
+    "general.raw_qwen.p95_latency_seconds": {
+      "before": 5.929042,
+      "after": 4.497643,
+      "change": -1.4313989999999999
+    },
+    "named.raw_tool_assessment_recall": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "named.raw_final_selection_recall": {
+      "before": 0.8833333333333333,
+      "after": 0.85,
+      "change": -0.033333333333333326
+    },
+    "named.assisted_response_recall": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    },
+    "named.budget_stops": {
+      "before": 6,
+      "after": 8,
+      "change": 2
+    },
+    "named.tool_success_rate": {
+      "before": 1.0,
+      "after": 1.0,
+      "change": 0.0
+    }
+  }
+}

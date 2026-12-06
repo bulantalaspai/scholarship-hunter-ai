@@ -33,9 +33,12 @@ from backend.evaluation.score import (
 )
 
 RESULTS = ROOT / "evaluation" / "results"
-FRESH = RESULTS / "final_2026-12-03.json"
+# The main run is on the current agent code; the 2026-12-03 run predates PR #16.
+FRESH = RESULTS / "final_2026-12-06.json"
+SCORES = RESULTS / "scores_2026-12-06.json"
+PREVIOUS = RESULTS / "final_2026-12-03.json"
+PREVIOUS_SCORES = RESULTS / "scores_2026-12-03.json"
 BEFORE = RESULTS / "final_2026-11-13.json"
-SCORES = RESULTS / "scores_2026-12-03.json"
 
 
 def write_rows(directory: Path, kind: str, rows: list[dict]) -> None:
@@ -289,7 +292,7 @@ def test_committed_judge_labels_use_the_ai_annotator_and_cover_non_gold_cases():
     assert {row["case_id"] for row in judge["eligibility"]} == non_gold
 
 
-@pytest.mark.parametrize("path", [FRESH, BEFORE])
+@pytest.mark.parametrize("path", [FRESH, PREVIOUS, BEFORE])
 def test_committed_relevance_and_citation_labels_cover_every_scored_output(path):
     result = read_json(path)
     judge = load_judge()
@@ -319,9 +322,12 @@ def test_committed_relevance_and_citation_labels_cover_every_scored_output(path)
             assert key in support
 
 
-def test_recorded_scores_reproduce_from_frozen_runs_and_labels():
-    recorded = read_json(SCORES)
-    rescored = score_files(FRESH, BEFORE, JUDGE_DIR)
+@pytest.mark.parametrize(
+    ("run", "scores"), [(FRESH, SCORES), (PREVIOUS, PREVIOUS_SCORES)]
+)
+def test_recorded_scores_reproduce_from_frozen_runs_and_labels(run, scores):
+    recorded = read_json(scores)
+    rescored = score_files(run, BEFORE, JUDGE_DIR)
     for key in ("comparison", "label_hashes", "input_hashes"):
         assert json.loads(json.dumps(rescored[key])) == recorded[key]
     assert (

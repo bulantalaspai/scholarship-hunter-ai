@@ -687,13 +687,13 @@ Ollama version and model digest.
 Re-score saved runs, and compare them, with one command:
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-03.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
+.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-06.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
 ```
 
 The scorer rejects a run whose catalogue or evaluation data differ from the local
 files, records hashes of the AI-judge files, and reports whether the run's agent
 code matches the current checkout. The recorded result is
-[scores_2026-12-03.json](evaluation/results/scores_2026-12-03.json).
+[scores_2026-12-06.json](evaluation/results/scores_2026-12-06.json).
 
 Earlier phase reports remain as history:
 [EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md) (Phase 6B),

@@ -12,15 +12,16 @@ No metric here has been validated by a person.
 
 ## Summary
 
-The main result is a fresh run on 2026-12-03 of the current code, compared with
-the Phase 6D run of 2026-11-13.
+The main result is a fresh run on 2026-12-06 of the current code, compared with
+the Phase 6D run of 2026-11-13. It replaces the 2026-12-03 run, which predates a
+fix to programme-name resolution (see [Runs](#runs)).
 
-| Proposal metric | Target | Result (2026-12-03) | Met? | Labels |
+| Proposal metric | Target | Result (2026-12-06) | Met? | Labels |
 | --- | ---: | --- | :---: | --- |
 | Eligibility accuracy | ≥ 90% | **84.5%** (49/58) for all three methods | No | 30 Phase 6B AI gold + 28 AI judge |
 | Extraction F1 | ≥ 85% | **83.95%** (P 77.3%, R 91.9%) | No | Phase 6B AI annotations |
-| Precision@3, approved definition | ≥ 80% | Baseline **1.00**, raw Qwen **0.89**, assisted **1.00** (12 of 20 profiles scored) | Yes, but biased (see below) | AI judge |
-| Precision@3, all 20 profiles | ≥ 80% | Baseline **0.73**, raw Qwen **0.67**, assisted **0.73** | No | AI judge |
+| Precision@3, approved definition | ≥ 80% | Baseline **1.00**, raw Qwen **0.86**, assisted **1.00** (12 of 20 profiles scored) | Yes, but biased (see below) | AI judge |
+| Precision@3, all 20 profiles | ≥ 80% | Baseline **0.73**, raw Qwen **0.65**, assisted **0.73** | No | AI judge |
 | Citation coverage | 100% | **100%** for all methods | Yes | None needed |
 | Citation support | All claims supported | **100%** of decided claims; 113/114 supported, 1 not determinable, 0 unsupported | 1 claim undecided | 12 Phase 6B AI + 10 AI judge pairs |
 
@@ -54,15 +55,27 @@ Three methods are scored:
 
 ### Runs
 
-| | Main run | Comparison run |
-| --- | --- | --- |
-| File | [final_2026-12-03.json](results/final_2026-12-03.json) | [final_2026-11-13.json](results/final_2026-11-13.json) |
-| Code | `main` at `39c884f`; agent code matches this branch | Phase 6D code; the agent has changed since |
-| Ollama | 0.40.19 | 0.40.16 |
-| Requests | 20 general, 60 named, 12 extraction; 0 model errors | Same populations |
+| | Main run | Earlier run | Comparison run |
+| --- | --- | --- | --- |
+| File | [final_2026-12-06.json](results/final_2026-12-06.json) | [final_2026-12-03.json](results/final_2026-12-03.json) | [final_2026-11-13.json](results/final_2026-11-13.json) |
+| Code | `main` at `3b14627` plus the PR #16 name-resolution fix; agent code matches the current code | `main` at `39c884f`, before PR #16 | Phase 6D code; the agent has changed since |
+| Ollama | 0.40.21 | 0.40.19 | 0.40.16 |
+| Requests | 20 general, 60 named, 12 extraction; 0 model errors | Same populations | Same populations |
 
-Both runs use identical input data hashes. Differences between them combine the
-Phase 7–8 agent changes with run-to-run variation. Each is a single trial.
+All three runs use identical input data hashes and the same model digest. Each is
+a single trial.
+
+- **Nov 13 → Dec 6.** The differences combine the Phase 7–8 agent changes with
+  run-to-run variation.
+- **Dec 3 → Dec 6.** PR #16 lets a free-form question name a programme by a
+  distinctive alias ("Is MEXT available for me?"). No evaluated request uses
+  that phrasing: name resolution and discovery candidates were identical in all
+  80 agent requests in both runs. The differences between these two runs are
+  therefore run-to-run model variation on a newer Ollama build. The only
+  proposal metrics that moved are raw Qwen's: on P01 it returned two
+  programmes instead of three, so Precision@3 fell from 0.889 to 0.861,
+  all-profiles Precision@3 from 0.667 to 0.650, and its citation claims from
+  106 to 104.
 
 ### Labels
 
@@ -90,12 +103,13 @@ A real-model run produces every metric:
 A saved run can be re-scored and compared:
 
 ```powershell
-.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-03.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
+.\.venv\Scripts\python.exe -m backend.evaluation.score --run evaluation/results/final_2026-12-06.json --before evaluation/results/final_2026-11-13.json --output "$env:TEMP\scholarship-scores.json"
 ```
 
-The recorded output is [scores_2026-12-03.json](results/scores_2026-12-03.json). A
-regression test checks that it reproduces exactly from the frozen runs and label
-files.
+The recorded output is [scores_2026-12-06.json](results/scores_2026-12-06.json).
+The earlier run's output is [scores_2026-12-03.json](results/scores_2026-12-03.json).
+A regression test checks that both reproduce exactly from the frozen runs and
+label files.
 
 ## Results
 
@@ -153,7 +167,7 @@ call that is not closed on the assessment date (see the
 | Method | Approved definition (12 profiles scored) | All 20 profiles (lower bound) |
 | --- | ---: | ---: |
 | Deterministic baseline | 1.000 | 0.733 |
-| Raw Qwen | 0.889 (Nov 13: 0.944) | 0.667 (Nov 13: 0.700) |
+| Raw Qwen | 0.861 (Dec 3: 0.889; Nov 13: 0.944) | 0.650 (Dec 3: 0.667; Nov 13: 0.700) |
 | Qwen with deterministic assistance | 1.000 | 0.733 |
 
 **The approved definition is biased upward.** It scores a profile only when
@@ -161,7 +175,7 @@ the judged pool holds at least three relevant programmes. The pool for most
 profiles is exactly the three programmes returned, so a profile is scored only
 when all three are relevant, and the baseline scores 3/3 for every scored profile
 by construction. Raw Qwen falls below 1.0 only because it returned one or two
-programmes for P04, P07 and P08.
+programmes for P01, P04, P07 and P08.
 
 The **all-profiles** variant scores every profile with a fixed denominator of
 three, counting empty or undetermined slots as misses. It is the more informative
@@ -185,40 +199,47 @@ Across the 22 unique claim/source pairs:
 - 1 is not determinable: the EMINENT `fully_funded` label. Its cited page shows a
   €1,400 monthly allowance but does not mention tuition.
 
-By claim occurrence, the baseline has 113/114 supported, raw Qwen 105/106 and
+By claim occurrence, the baseline has 113/114 supported, raw Qwen 103/104 and
 assisted 113/114. Requirement explanations and student-specific conclusions are
 outside this scope.
 
-### Agent benchmarks: main run vs Nov 13
+### Agent benchmarks: main run vs earlier runs
 
 General recommendation requests (n=20):
 
-| Measure | Nov 13 | Dec 3 |
-| --- | ---: | ---: |
-| Raw Qwen candidate coverage | 19/20 | 19/20 |
-| Budget stops / failures | 0 / 0 | 0 / 0 |
-| Successful tool calls | 30/30 | 29/29 |
-| Schema-invalid model rounds | 2 | 0 |
-| Mean / median / P95 latency (s) | 3.76 / 3.14 / 5.93 | 4.50 / 3.67 / 6.05 |
-| Deterministic top-3 / full-pool retention | 57/57, 335/335 | 57/57, 335/335 |
-| Responses needing deterministic assistance | 2 | 3 |
+| Measure | Nov 13 | Dec 3 | Dec 6 (main) |
+| --- | ---: | ---: | ---: |
+| Raw Qwen candidate coverage | 19/20 | 19/20 | 19/20 |
+| Budget stops / failures | 0 / 0 | 0 / 0 | 0 / 0 |
+| Successful tool calls | 30/30 | 29/29 | 31/31 |
+| Schema-invalid model rounds | 2 | 0 | 0 |
+| Mean / median / P95 latency (s) | 3.76 / 3.14 / 5.93 | 4.50 / 3.67 / 6.05 | 3.38 / 3.11 / 4.50 |
+| Deterministic top-3 / full-pool retention | 57/57, 335/335 | 57/57, 335/335 | 57/57, 335/335 |
+| Responses needing deterministic assistance | 2 | 3 | 4 |
 
 Named-programme audits (n=60):
 
-| Measure | Nov 13 | Dec 3 |
-| --- | ---: | ---: |
-| Target assessed through model tool calls | 60/60 | 60/60 |
-| Target in the model's final selection | 53/60 (88.3%) | **51/60 (85.0%)** |
-| Target in the assisted response | 60/60 | 60/60 |
-| Model budget stops | 6 | **9** |
-| Successful tool calls | 128/128 | 108/108 |
-| Schema-invalid model rounds | 48 | 63 |
-| Mean / P95 latency (s) | 3.68 / 4.21 | 3.98 / 4.65 |
+| Measure | Nov 13 | Dec 3 | Dec 6 (main) |
+| --- | ---: | ---: | ---: |
+| Target assessed through model tool calls | 60/60 | 60/60 | 60/60 |
+| Target in the model's final selection | 53/60 (88.3%) | 51/60 (85.0%) | **51/60 (85.0%)** |
+| Target in the assisted response | 60/60 | 60/60 | 60/60 |
+| Model budget stops | 6 | 9 | **8** |
+| Successful tool calls | 128/128 | 108/108 | 113/113 |
+| Schema-invalid model rounds | 48 | 63 | 58 |
+| Mean / P95 latency (s) | 3.68 / 4.21 | 3.98 / 4.65 | 3.41 / 3.86 |
 
-The current code is slightly slower and stops on the step budget more often in
-named audits. Every stop is caught by the deterministic assistance: the target
-appears in 60/60 assisted responses. With one trial per run, these differences
-are descriptive, not statistically tested.
+Compared with Nov 13, the current code stops on the step budget more often in
+named audits and keeps the target in fewer of the model's own final selections.
+Every stop is caught by the deterministic assistance: the target appears in 60/60
+assisted responses. The Dec 6 run was faster than both earlier runs on a newer
+Ollama build. With one trial per run, these differences are descriptive, not
+statistically tested.
+
+All 60 named audits are phrased "Assess {full programme name} for my profile."
+Free-form questions about a programme are not part of the benchmark. Manual
+testing on 2026-12-06 found that "Is MEXT available for me?" was not treated as
+a named request, which PR #16 fixed; see DECISIONS.md, W-P5.
 
 ## Limitations
 
@@ -245,7 +266,10 @@ are descriptive, not statistically tested.
 - **Pooled relevance.** Programmes that no method returned were not judged, so
   recall-style measures are not possible.
 - **Comparison confound.** The Nov 13 run used older agent code and an older
-  Ollama build. Before/after changes cannot be attributed to the code alone.
+  Ollama build, and each run used a different Ollama build. Before/after changes
+  cannot be attributed to the code alone.
+- **Fixed request phrasing.** Named audits always use "Assess {name} for my
+  profile.", so free-form questions about a programme are untested.
 
 ## Future work
 
