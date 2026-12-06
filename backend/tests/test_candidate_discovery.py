@@ -306,3 +306,25 @@ def test_manual_discovery_result_keeps_default_snapshot_lists_isolated():
     second = DiscoveryResult([], [], False)
     assert first.records == second.records == []
     assert first.records is not second.records
+
+
+def test_free_form_question_keeps_the_named_ineligible_target(engine, profile):
+    # The 6 December manual-test report: MEXT was replaced by IMLEX.
+    profile = profile.model_copy(
+        update={
+            "degree_completed": False,
+            "gpa": 3.0,
+            "ielts_overall": 6.0,
+            "funding_preference": "any_funding",
+        }
+    )
+    import_catalogue(engine, load_catalogue(CATALOGUE))
+    with Session(engine) as session:
+        result = discover_candidates(
+            session, profile, date(2026, 12, 6), "Is MEXT available for me?"
+        )
+    assert result.named_target is True and len(result.candidates) == 1
+    assessment = result.candidates[0].assessment
+    assert assessment.scholarship_name.startswith("MEXT Research Students")
+    assert assessment.status == "ineligible"
+    assert "deadline" in assessment.failed_requirements

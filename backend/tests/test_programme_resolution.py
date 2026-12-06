@@ -354,3 +354,36 @@ def test_empty_explicit_and_overlong_input(records):
     assert resolve_programme(" ", records, explicit=True).status == "not_found"
     with pytest.raises(ValueError, match="300"):
         resolve_programme("a" * 301, records)
+
+
+@pytest.mark.parametrize(
+    ("goal", "identifier"),
+    [
+        ("Is MEXT available for me?", 20),
+        ("Can I apply to KAIST?", 21),
+        ("What about SMACCs?", 2),
+    ],
+)
+def test_question_naming_a_distinctive_alias_resolves_without_a_verb(
+    goal, identifier, records
+):
+    result = resolve_programme(goal, records)
+    assert result.status == "matched" and result.method == "alias"
+    assert result.candidate_ids == [identifier]
+
+
+@pytest.mark.parametrize(
+    "goal",
+    [
+        "Give me the gist of requirements",
+        "Is mext available for me?",
+        "Is Erasmus Mundus available for me?",
+        "Is DAAD available for me?",
+        # A route qualifier must never be dropped to reach MEXT Kazakhstan.
+        "Is MEXT China available for me?",
+    ],
+)
+def test_questions_without_a_distinctive_alias_stay_general(goal, records):
+    result = resolve_programme(goal, records)
+    assert result.status == "not_requested"
+    assert result.query is None and result.candidate_ids == []

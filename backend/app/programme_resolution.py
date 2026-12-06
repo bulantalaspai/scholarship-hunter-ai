@@ -66,6 +66,41 @@ QUERY_WORDS = {
     "the",
     "to",
 }
+# Question wording allowed around a distinctive alias asked without a lookup
+# verb ("Is MEXT available for me?"). Any other word keeps general discovery.
+QUESTION_WORDS = frozenset(
+    {
+        "am",
+        "any",
+        "apply",
+        "are",
+        "available",
+        "can",
+        "could",
+        "deadline",
+        "do",
+        "does",
+        "eligible",
+        "get",
+        "how",
+        "i",
+        "is",
+        "it",
+        "my",
+        "now",
+        "open",
+        "profile",
+        "qualify",
+        "should",
+        "still",
+        "there",
+        "this",
+        "what",
+        "whether",
+        "with",
+        "would",
+    }
+)
 
 
 def normalize_name(text: str) -> str:
@@ -233,12 +268,13 @@ def _supported_qualifiers(
     text: str,
     found: list[tuple[int, int, set[int]]],
     records: list[ScholarshipRead],
+    extra_words: frozenset[str] = frozenset(),
 ) -> bool:
     remainder = text
     for start, end, _ in sorted(found, reverse=True):
         remainder = remainder[:start] + " " * (end - start) + remainder[end:]
     identifiers = set().union(*(item[2] for item in found))
-    documented = set(QUERY_WORDS)
+    documented = set(QUERY_WORDS) | extra_words
     for record in records:
         if record.id in identifiers:
             values = [
@@ -250,6 +286,29 @@ def _supported_qualifiers(
             ]
             documented.update(normalize_name(" ".join(values)).split())
     return set(remainder.split()).issubset(documented)
+
+
+def _distinctive_aliases(text: str, index: dict[str, set[int]]) -> dict[str, set[int]]:
+    """Aliases that name one programme even without a lookup verb.
+
+    Only a single-token alias with at least two capital letters, written exactly
+    as documented and mapping to exactly one catalogue programme, qualifies
+    ("MEXT", "KAIST", "SMACCs"). Lowercase words ("gist", "mext") and shared
+    names ("DAAD", "Erasmus Mundus") stay on general discovery.
+    """
+    distinctive: dict[str, set[int]] = {}
+    for entry in load_aliases().programmes:
+        for alias in entry.aliases:
+            key = normalize_name(alias)
+            identifiers = index.get(key, set())
+            if (
+                len(alias.split()) == 1
+                and sum(character.isupper() for character in alias) >= 2
+                and len(identifiers) == 1
+                and re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", text)
+            ):
+                distinctive[key] = identifiers
+    return distinctive
 
 
 def _occurrence_ids(
@@ -323,12 +382,20 @@ def resolve_programme(
     unsupported_qualifiers = False
     for method, index in (("exact", names), ("alias", aliases)):
         found = _occurrences(normalized, index)
+        extra_words: frozenset[str] = frozenset()
         # A common lowercase noun such as "gist" requires a lookup context.
         if method == "alias" and query is None and normalized not in index:
             if _discovery_query(text) is None:
-                continue
+                # Without one, only a distinctive alias names a programme, and
+                # anything unclear keeps general discovery as before.
+                found = _occurrences(normalized, _distinctive_aliases(text, index))
+                if not found or not _supported_qualifiers(
+                    normalized, found, records, QUESTION_WORDS
+                ):
+                    continue
+                extra_words = QUESTION_WORDS
         if found:
-            if not _supported_qualifiers(normalized, found, records):
+            if not _supported_qualifiers(normalized, found, records, extra_words):
                 query = lookup_query
                 unsupported_qualifiers = True
                 continue
