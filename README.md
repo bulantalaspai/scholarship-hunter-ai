@@ -42,6 +42,43 @@ by people.**
 
 ## Local setup (Windows PowerShell)
 
+These instructions are written for Windows 10 or 11 using Windows PowerShell.
+
+### Prerequisites
+
+Install the following tools:
+
+- [Git](https://git-scm.com/download/win)
+- [Python 3.14](https://www.python.org/downloads/windows/)
+- [Node.js 24](https://nodejs.org/en/download) with npm 11
+- [Ollama](https://ollama.com/download/windows)
+
+Reopen PowerShell and verify the installation:
+
+```powershell
+git --version
+py -3.14 --version
+node --version
+npm.cmd --version
+ollama --version
+```
+
+Download the local AI model:
+
+```powershell
+ollama pull qwen3:4b-instruct
+```
+
+### Clone the repository
+
+```powershell
+git clone https://github.com/bulantalaspai/scholarship-hunter-ai.git
+cd scholarship-hunter-ai
+```
+
+For a first-time installation, complete the dependency setup below before using the one-click launcher.
+
+
 ### One-click start and stop
 
 On Windows 10 or 11, double-click **Start Scholarship Hunter AI.bat** in the
