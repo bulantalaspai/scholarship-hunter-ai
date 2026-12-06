@@ -36,6 +36,9 @@ The folder holds at most five sessions.
   repository URL are replaced with placeholders. Team members' names are kept.
   No keys or tokens appear in these sessions.
 - **Times** are in UTC. Local time in Almaty is UTC+5.
+- **Numbers** in session 3 come from the 2026-12-03 evaluation run. The current
+  results are from the 2026-12-06 run, in
+  [the evaluation report](../evaluation/EVALUATION_REPORT.md).
 
 ## Adding your session (Sayat, Darkhan)
 

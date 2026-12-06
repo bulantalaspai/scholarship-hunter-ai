@@ -34,8 +34,8 @@ the model's judgment with the rules.
 
 **Consequences.**
 
-- In the Phase 6C and 2026-12-03 evaluation runs, every eligibility verdict the
-  AI agent returned matched the deterministic baseline.
+- In the Phase 6C, 2026-12-03 and 2026-12-06 evaluation runs, every
+  eligibility verdict the AI agent returned matched the deterministic baseline.
 - The engine is conservative, and it cannot return `eligible` until a record has
   complete reviewed rules. No catalogue record has them yet.
 
@@ -89,10 +89,10 @@ tool choice.
 
 **Consequences.**
 
-- No context-budget stops in the Phase 6D or 2026-12-03 runs.
+- No context-budget stops in the Phase 6D, 2026-12-03 or 2026-12-06 runs.
 - The named target appeared in 60 of 60 assisted responses.
-- The model alone included the target in only 51 of 60 named audits, because of
-  budget stops and schema errors.
+- The model alone included the target in only 51 of 60 named audits in the
+  2026-12-03 and 2026-12-06 runs, because of budget stops and schema errors.
 
 ## D4. A small curated catalogue with explicit unknowns, from official sources only
 
@@ -307,8 +307,9 @@ The product itself uses only free, local AI (Ollama and Qwen; see D2).
 - **How we noticed:** after scoring, the baseline came out at exactly 1.00. The
   per-profile breakdown showed that only profiles whose three returned items
   were all relevant were scored.
-- **Fix:** also report an all-profiles variant (0.73) and make it the headline
-  number.
+- **Fix:** also report an all-profiles variant and make it the headline
+  number. In the 2026-12-06 run it is 0.73 for the baseline and 0.65 for raw
+  Qwen, against 1.00 and 0.86 under the approved definition.
 
 **W-C7. A test command that hid its own failure.**
 *Claude Code, 2026-12-03.*
@@ -358,8 +359,9 @@ The product itself uses only free, local AI (Ollama and Qwen; see D2).
 - **What went wrong:** Qwen's final reply for `P01-MEXT-CLOSED` listed more than
   the four allowed explanation keys, twice.
 - **How we noticed:** diagnostic runs saved before the fix.
-- **Fix:** schema feedback now names the structural error. The final named
-  audits still had 48 schema-invalid rounds, so this is reduced, not solved.
+- **Fix:** schema feedback now names the structural error. The named audits
+  still had 48 schema-invalid rounds in Phase 6D and 58 in the 2026-12-06 run,
+  so this is reduced, not solved.
 - **Source:** [docs/FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md).
 
 **W-P4. Extraction quotes in the wrong fields.**

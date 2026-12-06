@@ -514,7 +514,7 @@ rules require further design before those conditions can be automated safely.
 ## Local AI agent
 
 Run **Ollama** on **127.0.0.1:11434** with the **qwen3:4b-instruct** model. The
-project was tested with Ollama 0.40.16 to 0.40.19. Download the model once:
+project was tested with Ollama 0.40.16 to 0.40.21. Download the model once:
 
 ```powershell
 ollama pull qwen3:4b-instruct
